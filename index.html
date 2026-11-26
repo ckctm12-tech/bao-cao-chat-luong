@@ -1,0 +1,1375 @@
+<!doctype html>
+<html lang="vi">
+ <head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Phiếu Kiểm Tra Kết Quả Sản Phẩm</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto+Serif:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;background:#ededed;color:#111;font-family:"Roboto Serif",serif}
+    button,input,textarea{font-family:"Roboto Serif",serif}
+    button{cursor:pointer}
+    button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #0069bd;outline-offset:2px}
+    .topbar{background:#fff;border-bottom:1px solid #bbb}
+    .tabs{max-width:860px;margin:auto;display:flex;align-items:center;justify-content:center;gap:0;padding:5px 12px;flex-wrap:wrap}
+    .tab{color:#172839;text-decoration:none;border:1px solid transparent;padding:6px 11px;font:600 11px "Inter",sans-serif}
+    .tab[aria-current="page"]{border-color:#0876d7;color:#075ba6;background:#f3f9ff}
+    .view{display:none}
+    .view.active{display:block}
+    .view[hidden]{display:none!important}
+    .sheet-wrap{padding:14px 10px 25px}
+    .paper{position:relative;width:210mm;min-height:297mm;margin:0 auto;background:#fff;border:1px solid #c5c5c5;padding:8mm;color:#111;font-size:10px;line-height:1.22}
+    .paper-inner{position:relative;border:1.5px solid #0875d1;min-height:280mm;padding:3mm 3.4mm 4mm}
+    .paper-head{display:grid;grid-template-columns:25% 75%;align-items:start;min-height:31mm}
+    .logo-block{text-align:center;padding-top:0}
+    .logo-block img{display:block;width:30mm;height:19mm;object-fit:contain;margin:0 auto}
+    .logo-caption{color:#e20021;font-size:7px;font-weight:700;line-height:1.1}
+    .logo-caption em{display:block;color:#111;font-size:6px;font-weight:400}
+    .head-right{text-align:center}
+    .company-name{font-weight:800;font-size:11px;line-height:1.3}
+    .factory-name{font-weight:700;font-size:9px}
+    .contact-lines{color:#ed0018;font-size:8px;font-weight:700;text-align:left;margin:3mm 0 0 1mm;line-height:1.27}
+    .number-line{display:flex;justify-content:space-between;border-top:1px solid #aaa;padding:1.6mm 5mm 0;margin-top:1mm;font-size:9px;font-style:italic}
+    .number-line strong{font-style:normal}
+    .report-title{text-align:center;margin:6mm 0 0;font-size:13px;font-weight:800;line-height:1.15}
+    .subtitle{text-align:center;margin:1mm 0 4mm;font-size:10px;font-style:italic}
+    .report-info{padding:0 4mm;margin:0 0 3mm;font-size:10px}
+    .report-info div{margin:1mm 0}
+    .report-info strong{font-weight:700}
+    .report-info em{font-weight:400}
+    .section-title{text-align:center;font-size:10px;font-weight:700;margin:2.7mm 0 .8mm;line-height:1.15}
+    .section-title em{font-size:9px;font-weight:400}
+    .report-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8.8px;line-height:1.12}
+    .report-table th,.report-table td{border:1px solid #333;padding:1.1mm 1mm;vertical-align:middle;overflow-wrap:anywhere}
+    .report-table th{text-align:center;font-weight:700}
+    .report-table th em{font-weight:400}
+    .report-table td.center{text-align:center}
+    .report-table .italic{font-style:italic;text-align:center}
+    .report-table .result-fail{color:#b30020;font-weight:700}
+    .report-table .result-pass{color:#087345;font-weight:700}
+    .conclusion{font-size:9px;font-style:italic;font-weight:700;margin:2mm 3mm}
+    .signatures{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:10mm;width:100%;text-align:center;font-size:9px;font-weight:700;margin:2mm 0 0;padding:0 2mm}
+    .signatures>div{min-height:27mm;position:relative}
+    .signature-name{display:block;position:static;margin-top:20mm;font-size:8.5px}
+    .print-action{display:block;margin:0 auto 5px;padding:5px 13px;border:1px solid #0875d1;background:#fff;color:#075ba6;font:600 11px "Inter",sans-serif}
+    .entry-paper .paper-head{grid-template-columns:28% 72%;min-height:30mm;padding:1mm 2mm 0;border-bottom:1px solid #8bbbe2;column-gap:0}
+    .entry-paper .logo-block img{width:30mm;height:19mm}
+    .entry-paper .logo-caption{color:#f26a9a;font-size:7px;line-height:1.12}
+    .entry-paper .logo-caption em{color:#777;font-size:6px;font-style:italic}
+    .entry-paper .head-right{padding-top:1mm}
+    .entry-paper .company-name{color:#777;font-size:12px;line-height:1.05}
+    .entry-paper .factory-name{color:#777;font-size:9px;line-height:1.15}
+    .entry-paper .contact-lines{display:grid;grid-template-columns:1fr 1fr;column-gap:2mm;margin:3mm 0 0;color:#ff4b55;font-size:8px;font-weight:400;line-height:1.2;text-align:left}
+    .entry-paper .contact-address{grid-column:1/-1;white-space:nowrap}
+    .entry-paper .contact-lines span{display:block;white-space:nowrap}
+    .entry-heading{text-align:center;font-size:13px;margin:4mm 0 5mm}
+    .entry-section{margin:3mm 3mm 4mm}
+    .entry-section h2{font-size:10px;text-align:center;margin:0 0 1mm;text-transform:uppercase}
+    .field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm 5mm}
+    .field{display:flex;align-items:center;gap:2mm;min-width:0;font-size:9px}
+    .field[hidden]{display:none!important}
+    .field select{min-width:0;width:100%;height:6mm;border:0;border-bottom:1px solid #bbb;background:transparent;color:#111;font-family:"Roboto Serif",serif;font-size:9px}
+    .field.wide{grid-column:1/-1}
+    .field label{white-space:nowrap;font-weight:700}
+    .field input{min-width:0;width:100%;height:6mm;border:0;border-bottom:1px solid #bbb;border-radius:0;padding:0 1mm;background:transparent;color:#111;font-size:9px}
+    .entry-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:8px}
+    .entry-table th,.entry-table td{border:1px solid #444;padding:0;text-align:center}
+    .entry-table th{padding:1mm .5mm}
+    .entry-table input{width:100%;height:6mm;min-width:0;border:0;border-radius:0;background:transparent;padding:0 .8mm;font-size:8px;color:#111}
+    .entry-table input:focus{background:#f1f8ff}
+    .entry-table .compare{font-size:7.5px}
+    .compare.pass{color:#087345;font-weight:700}
+    .compare.fail{color:#b30020;font-weight:700}
+    .compare.pending{color:#555}
+    .small-button{border:0;background:transparent;color:#075ba6;text-decoration:underline;font-size:8px;padding:1mm}
+    .entry-actions{display:flex;align-items:center;gap:3mm;flex-wrap:wrap;margin:4mm 3mm}
+    .form-button{border:1px solid #0875d1;background:#fff;color:#075ba6;padding:1.5mm 3mm;font-size:9px}
+    .form-button.primary{background:#0875d1;color:#fff}
+    .form-button:disabled{opacity:.6;cursor:wait}
+    .status{font-size:8px;min-height:12px;color:#444;margin:0 3mm}
+    .status.error{color:#b30020}
+    .topbar{background:#173252;border-bottom:0}.tabs{max-width:1280px;justify-content:flex-start;padding:10px 24px;gap:7px}.tab{color:#dce8f5;border-radius:5px;font:600 12px "Inter",sans-serif;padding:9px 13px}.tab:hover{background:#284a70}.tab[aria-current="page"]{background:#fff;color:#173252;border-color:#fff}
+    .dashboard{font-family:"Inter",sans-serif;background:#f2f5f9;min-height:calc(100vh - 55px);padding:26px 24px 45px;color:#19304b}.dashboard-inner{max-width:1200px;margin:auto}.dash-header{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:20px}.dash-header h1{font-size:24px;margin:0 0 5px;color:#173252}.dash-header p{font-size:12px;color:#718198;margin:0}.dash-eyebrow{font-size:11px;font-weight:800;color:#e58623;letter-spacing:.13em;text-transform:uppercase;margin:0 0 7px}.dash-count{font-size:12px;color:#64748b;background:#fff;border:1px solid #e0e7ef;border-radius:20px;padding:9px 13px;white-space:nowrap}.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:16px;background:#fff;border:1px solid #e1e7ef;border-radius:10px;margin-bottom:15px;box-shadow:0 2px 8px #17325208}.filters label{display:grid;gap:6px;font-size:11px;font-weight:700;color:#52647b}.filters input,.filters select{min-width:135px;height:34px;border:1px solid #d9e1ec;border-radius:5px;background:#fff;padding:0 9px;font:12px "Inter",sans-serif;color:#203855}.filters button{height:34px;border:1px solid #ccd9e7;background:#f8fafc;border-radius:5px;padding:0 13px;color:#24466b;font:700 11px "Inter",sans-serif}.kpi-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:15px}.kpi{background:#fff;border:1px solid #e1e7ef;border-left:3px solid var(--accent);border-radius:8px;padding:14px 14px 12px;min-height:90px;box-shadow:0 2px 8px #17325208}.kpi strong{display:block;font-size:25px;line-height:1.1;color:#1b314c}.kpi span{display:block;color:#718198;font-size:11px;margin-top:8px}.dash-grid{display:grid;grid-template-columns:1.2fr .8fr 1fr;gap:14px}.dash-card{background:#fff;border:1px solid #e1e7ef;border-radius:9px;padding:17px;min-width:0;box-shadow:0 2px 8px #17325208}.dash-card h2{font-size:13px;color:#1b314c;margin:0 0 4px}.dash-card p{font-size:10px;color:#8491a4;margin:0 0 14px}.chart-box{height:210px;position:relative}.dash-card.wide{grid-column:span 2}.dash-table{width:100%;border-collapse:collapse;font-size:11px}.dash-table th{text-align:left;color:#8291a4;font-size:10px;border-bottom:1px solid #e5eaf0;padding:10px 7px}.dash-table td{border-bottom:1px solid #edf0f4;padding:10px 7px;color:#3c5067}.dash-table tr:last-child td{border-bottom:0}.dash-table .bad{color:#c03943;font-weight:700}.dash-table .good{color:#159669;font-weight:700}.empty-dash{text-align:center;color:#8a98a9;padding:22px!important}@media(max-width:950px){.kpi-grid{grid-template-columns:repeat(3,1fr)}.dash-grid{grid-template-columns:repeat(2,1fr)}.dash-card.wide{grid-column:span 2}}@media(max-width:600px){.dashboard{padding:18px 12px}.dash-header{display:block}.dash-count{display:inline-block;margin-top:12px}.kpi-grid,.dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-card{grid-column:span 2}.kpi{grid-column:auto}.kpi strong{font-size:20px}}
+    /* A4 report typography and saved-record register; dashboard styles remain untouched. */
+    #product-report .paper,#test-report .paper{font-family:"Roboto Serif",serif}
+    #entry .paper-inner,#product-report .paper-inner,#test-report .paper-inner{overflow:hidden}
+    #entry .paper-inner::before,#product-report .paper-inner::before,#test-report .paper-inner::before{content:"VICO";position:absolute;top:50%;left:50%;font:bold italic 220px Arial,sans-serif;color:#0875d1;opacity:.075;white-space:nowrap;transform:translate(-50%,-50%) rotate(-32deg);pointer-events:none}
+    #entry .paper-inner>*,#product-report .paper-inner>*,#test-report .paper-inner>*{position:relative}
+    #product-report .report-table td,#test-report .report-table td{padding:.75mm 1mm}
+    #test-report .report-title{margin-top:4mm}
+    #test-report .subtitle{margin-bottom:8mm}
+    #test-report .report-table{font-size:9px}
+    #test-report .report-table th{height:11mm}
+    #test-report .report-table td{height:6.1mm}
+    .saved-register{max-width:1100px;margin:18px auto 35px;background:#fff;border:1px solid #c9d5e1;padding:20px;font-family:"Inter",sans-serif;color:#19304b}
+    .saved-register h2{font-size:16px;margin:0 0 15px}
+    .register-filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px;align-items:end}
+    .register-filters label{display:grid;gap:5px;font-size:11px;font-weight:700}
+    .register-filters input,.register-filters select{height:34px;border:1px solid #bac9d8;background:white;padding:5px 9px;font:12px "Inter",sans-serif;min-width:155px}
+    .register-scroll{overflow-x:auto}.register-table{width:100%;border-collapse:collapse;font-size:11px;min-width:850px}
+    .register-table th,.register-table td{padding:9px 7px;border:1px solid #cbd5e1;text-align:left}
+    .register-table th{background:#eaf2fa}.register-table button{border:1px solid #0875d1;background:white;color:#075ba6;padding:5px 8px;font:11px "Inter",sans-serif}
+    .register-table button.delete{color:#b30020;border-color:#b30020}.register-table tr:hover td{background:#f5faff}
+    /* Shared A4 masthead and legible type across all views. */
+    .paper-head,.entry-paper .paper-head{grid-template-columns:27% 73%;min-height:30mm;padding:1mm 2mm 1.5mm;border-bottom:1px solid #8bbbe2;align-items:start}
+    .paper-head .logo-block img,.entry-paper .logo-block img{width:30mm;height:19mm}
+    .paper-head .logo-caption,.entry-paper .logo-caption{color:#e95083;font-size:7px;line-height:1.12}
+    .paper-head .logo-caption em,.entry-paper .logo-caption em{color:#777;font-size:6px;font-style:italic}
+    .paper-head .head-right,.entry-paper .head-right{padding-top:1mm}
+    .paper-head .company-name,.entry-paper .company-name{color:#777;font-size:12px;line-height:1.12;font-weight:800}
+    .paper-head .factory-name,.entry-paper .factory-name{color:#777;font-size:9px;line-height:1.2;font-weight:700}
+    .paper-head .contact-lines,.entry-paper .contact-lines{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:2mm;margin:2.5mm 0 0;color:#ee3547;font-size:7.7px;font-weight:400;line-height:1.25;text-align:left}
+    .paper-head .contact-address,.entry-paper .contact-address{grid-column:1/-1;white-space:normal}
+    .paper-head .contact-lines span,.entry-paper .contact-lines span{display:block;white-space:normal;overflow-wrap:anywhere}
+    .entry-paper .paper-head{border-bottom:0}
+    .entry-paper .logo-caption{font-size:8px;color:#c92b62}
+    .entry-paper .logo-caption em{font-size:7px;color:#404040}
+    .entry-paper .company-name{font-size:17px;color:#111;line-height:1.15;font-weight:800}
+    .entry-paper .factory-name{font-size:12px;color:#111;line-height:1.25;font-weight:800}
+    .entry-paper .contact-lines{font-size:10px;color:#b90019;font-weight:700;line-height:1.35;row-gap:1px;margin-top:2mm}
+    .entry-paper .paper-head{min-height:35mm}
+    .entry-paper .contact-lines span{overflow-wrap:break-word}
+    .report-title{font-size:15px;font-weight:800;line-height:1.2}
+    .subtitle{font-size:10.5px;font-style:italic}
+    .report-info{font-size:10px}.section-title{font-size:10.5px}
+    .report-table,#test-report .report-table{font-size:9px;line-height:1.17}
+    .report-table th{font-size:9px;line-height:1.18;overflow-wrap:break-word}
+    .report-table td.center,.report-table td.italic{text-align:center}
+    .signatures{font-size:9px}.signature-name{font-size:9px}
+    .entry-heading{font-size:15px;font-weight:800}.entry-section h2{font-size:10.5px}
+    .field,.field input{font-size:9.5px}.entry-table,.entry-table input{font-size:8.5px}.entry-table th{font-size:8.5px;line-height:1.15}
+    .entry-table input[data-key="quantity"],.entry-table input[data-key="min"],.entry-table input[data-key="max"],.entry-table input[data-key="result"]{text-align:center}
+    .entry-table .compare{font-size:8px}.form-button,.small-button,.status{font-size:9px}
+    .tab{font-size:12px}.dash-header h1{font-size:24px}.dash-card h2{font-size:14px}.dash-card p,.dash-table th{font-size:11px}.dash-table td,.kpi span,.filters label,.register-filters label,.register-table{font-size:12px}
+    .saved-register h2{font-size:17px}.register-table th{text-align:center;font-weight:700}.register-table td:first-child,.register-table td:nth-child(8){text-align:center}.register-table td.result-pass{color:#087345}
+    /* Consistent high-contrast typography across the dashboard, register and A4 sheets. */
+    .tab{font-size:14px;font-weight:800;line-height:1.3;padding:10px 14px}
+    .paper{color:#080808;font-size:11px;line-height:1.3}
+    .paper-head,.entry-paper .paper-head{grid-template-columns:25% minmax(0,75%);min-height:37mm;padding:1mm 1.5mm 2mm}
+    .paper-head .head-right,.entry-paper .head-right{min-width:0}
+    .paper-head .company-name,.entry-paper .company-name{color:#080808;font-size:16px;line-height:1.15;font-weight:800}
+    .paper-head .factory-name,.entry-paper .factory-name{color:#080808;font-size:11.5px;line-height:1.25;font-weight:800}
+    .paper-head .contact-lines,.entry-paper .contact-lines{color:#c90019;font-size:9.5px;font-weight:800;line-height:1.35;row-gap:1mm;margin-top:2mm}
+    .paper-head .contact-lines span,.entry-paper .contact-lines span{overflow-wrap:anywhere;white-space:normal}
+    .paper-head .logo-caption,.entry-paper .logo-caption{color:#d20c43;font-size:8px;font-weight:800}
+    .paper-head .logo-caption em,.entry-paper .logo-caption em{color:#111;font-size:7px;font-weight:600}
+    .number-line{font-size:10px;gap:3mm}.number-line span{min-width:0;overflow-wrap:anywhere}
+    .report-title{font-size:17px}.subtitle{font-size:11.5px}
+    .report-info{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+    .section-title{font-size:11.5px;line-height:1.3}.section-title em{font-size:10px}
+    .report-table,#test-report .report-table{font-size:10px;line-height:1.25}
+    .report-table th{font-size:10px;line-height:1.25}
+    .report-table th,.report-table td{padding:1.25mm 1mm;overflow-wrap:anywhere;word-break:normal}
+    #product-report .report-table td,#test-report .report-table td{padding:1.1mm 1mm}
+    #test-report .report-table th{height:12mm}#test-report .report-table td{height:6.5mm}
+    .conclusion,.signatures,.signature-name{font-size:10px;line-height:1.35}
+    .entry-heading{font-size:17px}.entry-section h2{font-size:11.5px;line-height:1.3}
+    .field,.field input{font-size:11px;font-weight:600}.field label{font-weight:800}.field input{height:7.5mm}
+    .entry-table,.entry-table input,.entry-table th{font-size:9.5px;line-height:1.25}
+    .entry-table th{padding:1.5mm .6mm;font-weight:800;overflow-wrap:anywhere}
+    .entry-table input{height:8mm;font-weight:600}.entry-table .compare{font-size:9px;font-weight:700;display:block;line-height:1.25;padding:1mm .5mm;overflow-wrap:anywhere}
+    .form-button,.small-button,.status{font-size:10.5px;font-weight:700}.form-button{padding:2mm 3mm}.print-action{font-size:12px}
+    .dash-header h1{font-size:27px}.dash-header p,.dash-count{font-size:13px;color:#34465d;font-weight:600}.dash-eyebrow{font-size:12px}
+    .filters label,.register-filters label{font-size:13px;color:#253b55;font-weight:800}
+    .filters input,.filters select,.register-filters input,.register-filters select{font-size:13px;height:39px;font-weight:600;min-width:150px}
+    .filters button{font-size:13px;height:39px}.kpi strong{font-size:27px}.kpi span{font-size:13px;color:#34465d;font-weight:700}
+    .dash-card h2{font-size:16px}.dash-card p{font-size:12px;color:#46566d;font-weight:600}
+    .dash-table{font-size:12px}.dash-table th{font-size:12px;color:#34465d;font-weight:800}.dash-table td{font-size:12px;color:#23364f;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
+    .saved-register h2{font-size:19px}.register-table{font-size:12px;min-width:950px}.register-table th,.register-table td{padding:11px 8px;line-height:1.4;overflow-wrap:anywhere}.register-table th{font-weight:800;color:#182c45}.register-table td{font-weight:600;color:#1e334d}.register-table button{font-size:12px;font-weight:700;line-height:1.3}
+    #register-message{font-size:12px;font-weight:600;color:#34465d}
+    /* Compact spacing across the dashboard, entry sheet, register and A4 reports. */
+    .tabs{padding-top:6px;padding-bottom:6px;gap:5px}
+    .tab{padding:7px 12px}
+    .sheet-wrap{padding:9px 10px 16px}
+    .paper-head,.entry-paper .paper-head{min-height:0;padding-top:.5mm;padding-bottom:1mm}
+    .paper-head .head-right,.entry-paper .head-right{padding-top:.5mm}
+    .paper-head .contact-lines,.entry-paper .contact-lines{margin-top:1mm;row-gap:.3mm;line-height:1.2}
+    .number-line{margin-top:0;padding:1mm 3mm 0}
+    .report-title{margin:2.5mm 0 0}
+    .subtitle,#test-report .subtitle{margin:0 0 2mm}
+    .report-info{margin-bottom:1.5mm;line-height:1.3}
+    .report-info div{margin:.5mm 0}
+    .section-title{margin:1.7mm 0 .7mm}
+    .report-table th,.report-table td{padding:.8mm .8mm}
+    #product-report .report-table td,#test-report .report-table td{padding:.7mm .8mm}
+    #test-report .report-table th{height:auto;min-height:0}
+    #test-report .report-table td{height:auto}
+    .conclusion{margin:1.5mm 2mm}
+    .signatures{margin-top:1.5mm}
+    .signatures>div{min-height:43mm;padding-bottom:30mm}
+    #test-report .signatures{margin-top:2mm!important}
+    .entry-heading{margin:2.5mm 0 2mm}
+    .entry-section{margin:1.8mm 3mm 2.2mm}
+    .entry-section h2{margin-bottom:.7mm}
+    .field-grid{row-gap:1mm}
+    .field input{height:6.5mm}
+    .entry-table th{padding:1mm .6mm}
+    .entry-table input{height:6.5mm}
+    .entry-table .compare{padding:.7mm .5mm}
+    .entry-actions{margin:2mm 3mm;gap:2mm}
+    .saved-register{margin:10px auto 20px;padding:15px}
+    .saved-register h2{margin-bottom:9px}
+    .register-filters{gap:8px;margin-bottom:9px}
+    .register-filters label{gap:3px}
+    .register-table th,.register-table td{padding:7px 8px;line-height:1.3}
+    .dashboard{padding:17px 20px 28px}
+    .dash-header{margin-bottom:12px}
+    .dash-eyebrow{margin-bottom:4px}
+    .filters{padding:11px;gap:9px;margin-bottom:10px}
+    .filters label{gap:4px}
+    .kpi-grid{gap:9px;margin-bottom:10px}
+    .kpi{padding:10px 12px;min-height:73px}
+    .kpi span{margin-top:5px}
+    .dash-grid{gap:10px}
+    .dash-card{padding:12px}
+    .dash-card p{margin-bottom:9px}
+    .chart-box{height:185px}
+    .dash-table th,.dash-table td{padding:7px 6px}
+    @media(max-width:600px){.kpi strong{font-size:23px}.dash-header h1{font-size:24px}}
+    .vico-word{font-family:Arial,sans-serif}
+    @media print{.saved-register{display:none!important}}
+    /* Keep decorative gray rules removed; restore blue boundaries only for tables and input cells. */
+    .paper,.number-line,.saved-register,.dash-count,.filters,.filters button,.kpi,.dash-card{border-color:transparent}
+    .kpi{border-left-color:var(--accent)}
+    .dash-table,.entry-table,.register-table,.report-table{border:1px solid #0875d1}
+    .dash-table th,.dash-table td,.dash-table tr:last-child td,
+    .entry-table th,.entry-table td,
+    .register-table th,.register-table td,
+    .report-table th,.report-table td{border:1px solid #0875d1}
+    .filters input,.filters select,.register-filters input,.register-filters select{border:1px solid #0875d1}
+    #entry .field input{border:0;border-bottom:1px solid #bbb;border-radius:0;box-shadow:none;background:transparent}
+    .entry-table input{border:0}
+    /* Edit directly on the printed rules and inside existing table cells. */
+    #entry .field input,#entry .field select,#entry .entry-table input{appearance:none;-webkit-appearance:none;box-shadow:none;background:transparent;border-radius:0;outline:0;outline-offset:0;transition:none;}
+    #entry .field input,#entry .field select{border:0;border-bottom:1px solid #bbb;padding:0 1mm;}
+    #entry .entry-table input{border:0;padding:0 .8mm;}
+    #entry .field input:focus,#entry .field input:focus-visible,#entry .field select:focus,#entry .field select:focus-visible,#entry .entry-table input:focus,#entry .entry-table input:focus-visible{outline:0;outline-offset:0;box-shadow:none;background:transparent;border-radius:0;}
+    #entry .field input:focus,#entry .field input:focus-visible,#entry .field select:focus,#entry .field select:focus-visible{border:0;border-bottom:1px solid #bbb;}
+    #entry .entry-table input:focus,#entry .entry-table input:focus-visible{border:0;}
+    #entry .field input::placeholder,#entry .entry-table input::placeholder{color:transparent;}
+    @media(max-width:820px){
+      .sheet-wrap{overflow-x:auto}
+      .paper{margin-left:auto;margin-right:auto}
+    }
+    @media print{
+      @page{size:A4 portrait;margin:0}
+      body{background:#fff}
+      .topbar,.print-action{display:none!important}
+      .sheet-wrap{padding:0;overflow:visible}
+      .view:not(.active){display:none!important}
+      .paper{width:210mm;min-height:297mm;border:0;margin:0;padding:8mm;break-after:page}
+      .paper-inner{min-height:280mm}
+    }
+  </style>
+  <style>
+    /* ---- Bổ sung: nhiều bộ thành phần hóa học, logo, danh mục ---- */
+    .chem-set{border:1px solid #8bbbe2;padding:1.5mm 2mm 1mm;margin:0 0 2.5mm;background:rgba(255,255,255,.7)}
+    .chem-set-head{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#075ba6;margin-bottom:.8mm}
+    .chem-set-head strong{font-weight:800}
+    .chem-fields{margin-bottom:1.5mm}
+    .logo-text{font:italic 900 36px Arial,sans-serif;color:#0875d1;letter-spacing:1px;line-height:19mm;height:19mm;text-align:center}
+    .report-toolbar{display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap;margin:0 auto 6px;font:600 12px "Inter",sans-serif;color:#173252}
+    .report-toolbar select{height:30px;border:1px solid #0875d1;background:#fff;font:600 12px "Inter",sans-serif;padding:0 6px}
+    .report-toolbar .print-action{margin:0}
+    .kbd-hint{font-size:9.5px;color:#46566d;margin:0 3mm 1mm;font-style:italic}
+    .entry-section .button-row{display:flex;gap:3mm;flex-wrap:wrap;align-items:center}
+    #test-pages .paper+.paper{margin-top:12px}
+    .dash-reload{height:34px;border:1px solid #ccd9e7;background:#fff;border-radius:5px;padding:0 12px;color:#24466b;font:700 12px "Inter",sans-serif;margin-left:8px}
+    .catalog-block{margin-top:16px}
+    .catalog-block .register-filters button{height:39px}
+    .tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11px;font-weight:700;background:#eaf2fa;color:#173252}
+    .tag.sheet{background:#e3f6ee;color:#087345}
+    .muted{color:#6b7a8f;font-weight:500}
+    @media print{
+      .report-toolbar{display:none!important}
+      #test-pages .paper+.paper{margin-top:0}
+      .paper:last-child{break-after:auto}
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+ </head>
+ <body>
+  <header class="topbar">
+   <nav class="tabs" aria-label="Các trang ứng dụng">
+    <a class="tab" href="#dashboard" data-view="dashboard" aria-current="page">Dashboard</a>
+    <a class="tab" href="#entry" data-view="entry">Nhập liệu</a>
+    <a class="tab" href="#product-report" data-view="product-report">Phiếu kiểm tra kết quả sản phẩm</a>
+    <a class="tab" href="#test-report" data-view="test-report">Kết quả thử nghiệm</a>
+    <a class="tab" href="#steel-import" data-view="steel-import">Danh mục mác thép &amp; lựa chọn</a>
+   </nav>
+  </header>
+
+  <!-- Danh sách gợi ý dùng chung -->
+  <datalist id="customer-options"></datalist>
+  <datalist id="product-options"></datalist>
+  <datalist id="chem-product-options"></datalist>
+  <datalist id="steel-options"></datalist>
+  <datalist id="list-sample"></datalist>
+  <datalist id="list-criterion"></datalist>
+  <datalist id="list-equipment"></datalist>
+  <datalist id="list-result"></datalist>
+  <datalist id="list-unit"></datalist>
+
+  <!-- ============================ DASHBOARD ============================ -->
+  <main id="dashboard" class="view active dashboard">
+   <div class="dashboard-inner">
+    <header class="dash-header">
+     <div>
+      <p class="dash-eyebrow"><span class="vico-word">VICO</span> · PHÂN TÍCH TỔNG HỢP</p>
+      <h1>Dashboard tổng quan</h1>
+      <p>Theo dõi phiếu kiểm tra, kết quả thử nghiệm và thành phần hóa học</p>
+     </div>
+     <div><span id="dash-record-count" class="dash-count">Đang tải dữ liệu</span><button id="reload-data" type="button" class="dash-reload">Tải lại</button></div>
+    </header>
+    <section class="filters" aria-label="Bộ lọc dashboard">
+     <label for="dash-from">Từ ngày<input id="dash-from" type="date"></label>
+     <label for="dash-to">Đến ngày<input id="dash-to" type="date"></label>
+     <label for="dash-customer">Khách hàng<select id="dash-customer"><option value="">Tất cả khách hàng</option></select></label>
+     <label for="dash-steel">Mác thép<select id="dash-steel"><option value="">Tất cả mác thép</option></select></label>
+     <button id="dash-reset" type="button">Xóa bộ lọc</button>
+    </section>
+    <section class="kpi-grid" aria-label="Chỉ số tổng quan">
+     <div class="kpi" style="--accent:#254b7e"><strong id="kpi-total">0</strong><span>Tổng số phiếu</span></div>
+     <div class="kpi" style="--accent:#22a274"><strong id="kpi-pass">0</strong><span>Phiếu đạt</span></div>
+     <div class="kpi" style="--accent:#d5545c"><strong id="kpi-fail">0</strong><span>Phiếu ngoài tiêu chuẩn</span></div>
+     <div class="kpi" style="--accent:#3984dd"><strong id="kpi-rate">0%</strong><span>Tỷ lệ đạt</span></div>
+     <div class="kpi" style="--accent:#6b78d0"><strong id="kpi-customers">0</strong><span>Khách hàng</span></div>
+     <div class="kpi" style="--accent:#e6a34b"><strong id="kpi-sets">0</strong><span>Bộ thành phần hóa học</span></div>
+    </section>
+    <div class="dash-grid">
+     <section class="dash-card"><h2>Phiếu kiểm tra theo thời gian</h2><p>Số phiếu đạt và ngoài tiêu chuẩn theo tháng</p><div class="chart-box"><canvas id="chart-trend" aria-label="Biểu đồ cột phiếu theo thời gian" role="img"></canvas></div></section>
+     <section class="dash-card"><h2>Trạng thái phiếu</h2><p>Phân bố kết quả của các phiếu đã lưu</p><div class="chart-box"><canvas id="chart-status" aria-label="Biểu đồ vòng trạng thái phiếu" role="img"></canvas></div></section>
+     <section class="dash-card"><h2>Tỷ lệ đạt theo thời gian</h2><p>Xu hướng tỷ lệ đạt theo tháng</p><div class="chart-box"><canvas id="chart-rate" aria-label="Biểu đồ đường tỷ lệ đạt" role="img"></canvas></div></section>
+     <section class="dash-card wide"><h2>Đạt và ngoài tiêu chuẩn theo mác thép</h2><p>Tính theo từng bộ thành phần hóa học (sản phẩm / mẻ đúc)</p><div class="chart-box"><canvas id="chart-steel" aria-label="Biểu đồ cột theo mác thép" role="img"></canvas></div></section>
+     <section class="dash-card">
+      <h2>Phiếu gần đây</h2><p>Thông tin mới nhất từ các phiếu đã lưu</p>
+      <table class="dash-table"><thead><tr><th>Ngày</th><th>Khách hàng / Sản phẩm</th><th>Kết quả</th></tr></thead><tbody id="dash-recent"></tbody></table>
+     </section>
+    </div>
+   </div>
+  </main>
+
+  <!-- ============================ NHẬP LIỆU ============================ -->
+  <main id="entry" class="view" hidden>
+   <div class="sheet-wrap">
+    <article class="paper entry-paper">
+     <div class="paper-inner">
+      <header class="paper-head">
+       <div class="logo-block">
+        <img class="brand-logo" alt="Logo ViCo">
+        <div class="logo-caption">CÔNG TY TNHH THẮNG LỢI<em>Điểm dùng cho sự lựa chọn!</em></div>
+       </div>
+       <div class="head-right">
+        <div class="company-name">CÔNG TY TNHH THẮNG LỢI</div>
+        <div class="factory-name">NHÀ MÁY ĐÚC THÉP KIM CAO <span class="vico-word">VICO</span></div>
+        <div class="contact-lines">
+         <span class="contact-address">Địa chỉ: Số 5 – Đường N1 – CCN An Xá – P. Thành Nam – T. Ninh Bình</span> <span>Tel: 0228 8606 088</span><span>※ Mobile: 097 8564 468</span> <span>Website: vicocasting.com</span><span>※ Email: thangloind@gmail.com</span>
+        </div>
+       </div>
+      </header>
+      <div class="number-line"><span><strong>Biểu mẫu:</strong> NHẬP LIỆU KIỂM TRA</span><span>Trang/Page: &nbsp; 1/1</span></div>
+      <h1 class="entry-heading">THÔNG TIN LẬP PHIẾU KIỂM TRA</h1>
+      <p class="kbd-hint">Phím tắt: <strong>Tab</strong> sang ô bên cạnh · <strong>Enter</strong> xuống ô dưới (dòng cuối tự thêm dòng mới) · <strong>Shift+Enter</strong> lên ô trên.</p>
+
+      <section class="entry-section" aria-labelledby="basic-heading">
+       <h2 id="basic-heading">Thông tin khách hàng và sản phẩm</h2>
+       <div class="field-grid">
+        <div class="field"><label for="customer">Khách hàng:</label><input id="customer" list="customer-options" autocomplete="off"></div>
+        <div class="field"><label for="date">Ngày kiểm tra:</label><input id="date" type="date"></div>
+        <div class="field wide"><label for="address">Địa chỉ:</label><input id="address" autocomplete="off"></div>
+        <div class="field"><label for="product">Tên sản phẩm:</label><input id="product" list="product-options" autocomplete="off"></div>
+        <div class="field"><label for="sample">Mẫu thử:</label><input id="sample" list="list-sample" autocomplete="off"></div>
+        <div class="field wide"><label for="standard">Yêu cầu kỹ thuật:</label><input id="standard" autocomplete="off"></div>
+       </div>
+      </section>
+
+      <section class="entry-section" aria-labelledby="products-heading">
+       <h2 id="products-heading">Danh mục sản phẩm / Product portfolio</h2>
+       <table class="entry-table">
+        <thead><tr><th style="width:7%">TT</th><th>Tên sản phẩm / Description</th><th style="width:19%">ĐVT / Unit</th><th style="width:13%">Số lượng</th><th style="width:8%">Xóa</th></tr></thead>
+        <tbody id="products-body"></tbody>
+       </table>
+       <button id="add-product" type="button" class="small-button">+ Thêm sản phẩm</button>
+      </section>
+
+      <section class="entry-section" aria-labelledby="checks-heading">
+       <h2 id="checks-heading">Kết quả kiểm tra / Inspection result</h2>
+       <table class="entry-table">
+        <thead><tr><th style="width:7%">TT</th><th style="width:19%">KH mẫu</th><th>Chỉ tiêu kiểm tra</th><th>Thiết bị kiểm tra</th><th>Kết quả kiểm tra</th><th style="width:8%">Xóa</th></tr></thead>
+        <tbody id="checks-body"></tbody>
+       </table>
+       <div class="button-row">
+        <button id="add-check" type="button" class="small-button">+ Thêm chỉ tiêu</button>
+        <button id="save-options" type="button" class="small-button">Lưu giá trị mới vào danh mục lựa chọn</button>
+       </div>
+      </section>
+
+      <section class="entry-section" aria-labelledby="limits-heading">
+       <h2 id="limits-heading">Thành phần hóa học theo sản phẩm / mẻ đúc (%)</h2>
+       <div id="chem-sets"></div>
+       <button id="add-set" type="button" class="small-button">+ Thêm bộ thành phần hóa học (sản phẩm / mẻ đúc khác)</button>
+      </section>
+
+      <div class="entry-actions">
+       <button id="new-document" type="button" class="form-button">Tạo phiếu mới</button>
+       <button id="save-document" type="button" class="form-button primary">Lưu hồ sơ</button>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite">Đang tải dữ liệu</p>
+     </div>
+    </article>
+
+    <section class="saved-register" aria-labelledby="register-title">
+     <h2 id="register-title">BẢNG TỔNG HỢP HỒ SƠ ĐÃ LƯU</h2>
+     <div class="register-filters">
+      <label for="register-field">Tìm theo<select id="register-field"><option value="all">Tất cả nội dung</option><option value="product">Sản phẩm</option><option value="customer">Khách hàng</option><option value="code">Mã hồ sơ</option><option value="steel">Mác thép</option><option value="heat">Mẻ đúc</option></select></label>
+      <label for="register-search">Từ khóa<input id="register-search" type="search" placeholder="Nhập để tìm ngay"></label>
+      <label for="register-product">Sản phẩm<select id="register-product"><option value="">Tất cả</option></select></label>
+      <label for="register-customer">Khách hàng<select id="register-customer"><option value="">Tất cả</option></select></label>
+      <label for="register-steel">Mác thép<select id="register-steel"><option value="">Tất cả</option></select></label>
+     </div>
+     <div class="register-scroll">
+      <table class="register-table">
+       <thead><tr><th>STT</th><th>Mã hồ sơ</th><th>Ngày nhập</th><th>Sản phẩm</th><th>Khách hàng</th><th>Địa chỉ</th><th>Mác thép</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+       <tbody id="register-body"></tbody>
+      </table>
+     </div>
+     <p id="register-message" role="status" aria-live="polite"></p>
+    </section>
+   </div>
+  </main>
+
+  <!-- ===================== PHIẾU KIỂM TRA KẾT QUẢ SẢN PHẨM ===================== -->
+  <main id="product-report" class="view" hidden>
+   <div class="sheet-wrap">
+    <div class="report-toolbar"><button type="button" class="print-action" data-print>In phiếu A4</button></div>
+    <article class="paper" aria-label="Phiếu kiểm tra kết quả sản phẩm">
+     <div class="paper-inner">
+      <header class="paper-head">
+       <div class="logo-block">
+        <img class="brand-logo" alt="Logo ViCo">
+        <div class="logo-caption">CÔNG TY TNHH THẮNG LỢI<em>Điểm dùng cho sự lựa chọn!</em></div>
+       </div>
+       <div class="head-right">
+        <div class="company-name">CÔNG TY TNHH THẮNG LỢI</div>
+        <div class="factory-name">NHÀ MÁY ĐÚC THÉP KIM CAO <span class="vico-word">VICO</span></div>
+        <div class="contact-lines">
+         <span class="contact-address">Địa chỉ: Số 5 – Đường N1 – CCN An Xá – P. Thành Nam – T. Ninh Bình</span> <span>Tel: 0228 8606 088</span><span>※ Mobile: 097 8564 468</span> <span>Website: vicocasting.com</span><span>※ Email: thangloind@gmail.com</span>
+        </div>
+       </div>
+      </header>
+      <div class="number-line"><span><strong>Số/No.:</strong> &nbsp; <span id="product-number">—</span></span><span>Trang/Page: &nbsp; 1/1</span></div>
+      <h1 class="report-title">PHIẾU KIỂM TRA KẾT QUẢ SẢN PHẨM</h1>
+      <p class="subtitle">SAMPLE INSPECTION RESULT</p>
+      <div id="product-meta" class="report-info"></div>
+      <h2 class="section-title">DANH MỤC SẢN PHẨM / <em>PRODUCT PORTFOLIO</em></h2>
+      <table class="report-table">
+       <thead><tr><th style="width:7%">TT</th><th>Tên sản phẩm / <em>Description</em></th><th style="width:20%">ĐVT/ <em>Unit</em></th><th style="width:17%">Số lượng/ <em>Quantity</em></th></tr></thead>
+       <tbody id="report-products"></tbody>
+      </table>
+      <h2 class="section-title">KẾT QUẢ KIỂM TRA / <em>INSPECTION RESULT</em></h2>
+      <table class="report-table">
+       <thead><tr><th style="width:7%">TT</th><th style="width:18%">KH mẫu<br><em>Sample</em></th><th style="width:25%">Chỉ tiêu kiểm tra<br><em>Inspection criteria</em></th><th style="width:25%">Thiết bị kiểm tra<br><em>Equipment</em></th><th>Kết quả kiểm tra<br><em>Result</em></th></tr></thead>
+       <tbody id="report-checks"></tbody>
+      </table>
+      <div id="chem-summary">
+       <h2 class="section-title">TỔNG HỢP THÀNH PHẦN HÓA HỌC / <em>CHEMICAL COMPOSITION SUMMARY</em></h2>
+       <table class="report-table">
+        <thead><tr><th style="width:7%">TT</th><th>Sản phẩm<br><em>Product</em></th><th style="width:18%">Mẻ đúc<br><em>Heat No.</em></th><th style="width:22%">Mác thép<br><em>Steel grade</em></th><th style="width:19%">Đánh giá<br><em>Evaluation</em></th></tr></thead>
+        <tbody id="report-chem"></tbody>
+       </table>
+      </div>
+      <p id="product-conclusion" class="conclusion"></p>
+      <div class="signatures">
+       <div>KỸ THUẬT VIÊN<span class="signature-name">TRẦN THANH TÙNG</span></div>
+       <div>T. PHÒNG KSCL<span class="signature-name">ĐỖ XUÂN HỘI</span></div>
+       <div>PHÊ DUYỆT</div>
+      </div>
+     </div>
+    </article>
+   </div>
+  </main>
+
+  <!-- ============================ KẾT QUẢ THỬ NGHIỆM ============================ -->
+  <main id="test-report" class="view" hidden>
+   <div class="sheet-wrap">
+    <div class="report-toolbar">
+     <label for="test-set-filter">Hiển thị:</label>
+     <select id="test-set-filter"><option value="all">Tất cả bộ thành phần</option></select>
+     <button type="button" class="print-action" data-print>In phiếu A4</button>
+    </div>
+    <div id="test-pages"></div>
+   </div>
+  </main>
+
+  <!-- ============================ DANH MỤC ============================ -->
+  <main id="steel-import" class="view dashboard" hidden>
+   <div class="dashboard-inner">
+    <header class="dash-header">
+     <div>
+      <p class="dash-eyebrow">VICO · DANH MỤC</p>
+      <h1>Danh mục mác thép &amp; lựa chọn</h1>
+      <p>Nhập mác thép mới từ Excel và quản lý các giá trị chọn nhanh cho bảng kết quả kiểm tra. Dữ liệu lưu trong Google Sheet.</p>
+     </div>
+    </header>
+
+    <section class="dash-card">
+     <h2>Nhập tệp mác thép mới</h2>
+     <p>Mỗi dòng là một nguyên tố của một mác thép. Cột bắt buộc: <strong>grade, standard, element, min, max</strong>; cột tùy chọn: <strong>source</strong>. Ví dụ: 304 | AISI/ASTM | C | (trống) | 0.07. Để trống min hoặc max nếu không quy định; số thập phân dùng dấu chấm hoặc phẩy. Mác thép trùng <em>grade + standard</em> sẽ được thay thế toàn bộ. Có thể sửa trực tiếp trong trang tính <strong>MacThep</strong>.</p>
+     <div class="register-filters">
+      <label for="steel-file">Tệp danh mục (.xlsx, .xls, .csv)<input id="steel-file" type="file" accept=".xlsx,.xls,.csv"></label>
+      <button id="download-template" type="button" class="form-button">Tải tệp mẫu</button>
+     </div>
+     <p id="import-status" role="status" aria-live="polite">Chưa chọn tệp.</p>
+     <div class="register-scroll">
+      <table class="register-table">
+       <thead><tr><th>Mác thép</th><th>Tiêu chuẩn</th><th>Nguyên tố</th><th>Min (%)</th><th>Max (%)</th><th>Nguồn</th></tr></thead>
+       <tbody id="import-preview"><tr><td colspan="6">Chưa có dữ liệu xem trước.</td></tr></tbody>
+      </table>
+     </div>
+     <button id="import-save" type="button" class="form-button primary" disabled style="margin-top:12px">Thêm / cập nhật danh mục</button>
+
+     <div class="catalog-block">
+      <h2>Danh mục mác thép hiện tại</h2>
+      <p id="catalog-count">Chưa có mác thép.</p>
+      <div class="register-filters"><label for="catalog-search">Lọc<input id="catalog-search" type="search" placeholder="Mác thép hoặc tiêu chuẩn"></label></div>
+      <div id="catalog-list" class="register-scroll"></div>
+     </div>
+    </section>
+
+    <section class="dash-card" style="margin-top:12px">
+     <h2>Danh mục lựa chọn cho bảng kết quả kiểm tra</h2>
+     <p>Các giá trị ở đây hiện ra khi bấm vào ô KH mẫu, Chỉ tiêu, Thiết bị, Kết quả, ĐVT. Chỉ tiêu có thể gắn <em>thiết bị mặc định</em> — khi chọn chỉ tiêu, ô thiết bị trống sẽ tự điền. Giá trị mới gõ khi nhập liệu được tự lưu vào đây khi bấm “Lưu hồ sơ”.</p>
+     <div class="register-filters">
+      <label for="opt-type">Loại<select id="opt-type"></select></label>
+      <label for="opt-value">Giá trị<input id="opt-value" autocomplete="off"></label>
+      <label for="opt-extra">Thiết bị mặc định (cho chỉ tiêu)<input id="opt-extra" list="list-equipment" autocomplete="off"></label>
+      <button id="opt-add" type="button" class="form-button primary">Thêm vào danh mục</button>
+     </div>
+     <p id="opt-status" role="status" aria-live="polite"></p>
+     <div class="register-scroll">
+      <table class="register-table">
+       <thead><tr><th>Loại</th><th>Giá trị</th><th>Thiết bị mặc định</th><th>Nguồn</th><th>Thao tác</th></tr></thead>
+       <tbody id="opt-body"></tbody>
+      </table>
+     </div>
+    </section>
+   </div>
+  </main>
+
+  <script>
+    /* ======================= CẤU HÌNH ======================= */
+    const CONFIG={
+      // Dán đường dẫn ảnh logo công khai (ví dụ ảnh Google Drive chia sẻ công khai:
+      // https://lh3.googleusercontent.com/d/<ID_TỆP>). Để trống sẽ hiện chữ VICO.
+      logoUrl:"",
+      maxDocumentLength:49000
+    };
+
+    const $=id=>document.getElementById(id);
+    const escapeHtml=value=>String(value ?? "").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const norm=value=>String(value ?? "").trim().toLocaleLowerCase("vi");
+    const uniq=values=>{const map=new Map();for(const v of values){const t=String(v ?? "").trim();if(t&&!map.has(norm(t)))map.set(norm(t),t)}return [...map.values()].sort((a,b)=>a.localeCompare(b,"vi"))};
+    const elements=[
+      ["Carbon","C"],["Silicon","Si"],["Manganese","Mn"],["Phosphorus","P"],
+      ["Sulfur","S"],["Chromium","Cr"],["Molybdenum","Mo"],["Nickel","Ni"],
+      ["Copper","Cu"],["Aluminium","Al"],["Magnesium","Mg"],["Titanium","Ti"]
+    ];
+    const ELEMENT_NAMES={V:"Vanadium",N:"Nitrogen",Nb:"Niobium",B:"Boron",W:"Tungsten",Co:"Cobalt",Pb:"Lead",Sn:"Tin",Fe:"Iron",Zn:"Zinc"};
+    const NOT_SPECIFIED="Không quy định";
+    const blankLimits=()=>elements.map(([name,symbol])=>({name,symbol,min:"",max:"",result:""}));
+    const blankSet=(product="")=>({product,heat:"",sample:"",steel:"",appliedStandard:"",limits:blankLimits()});
+    const blankState=()=>({
+      customer:"",address:"",date:"",product:"",sample:"",standard:"",
+      products:[{name:"",unit:"Cái/ Piece",quantity:""}],
+      checks:[{sample:"",criterion:"",equipment:"",result:""}],
+      chemSets:[blankSet()]
+    });
+    // Chuyển hồ sơ cũ (một bộ "limits") sang dạng nhiều bộ "chemSets".
+    function normalizeState(data){
+      data=data&&typeof data==="object"?data:{};
+      const s={...blankState(),...data};
+      if(!Array.isArray(s.chemSets)||!s.chemSets.length){
+        s.chemSets=[{...blankSet(data.product||""),sample:data.sample||"",steel:data.steel||"",appliedStandard:data.appliedStandard||"",
+          limits:Array.isArray(data.limits)&&data.limits.length?data.limits:blankLimits()}];
+      }
+      s.chemSets=s.chemSets.map(set=>({...blankSet(),...set,limits:Array.isArray(set.limits)?set.limits.map(r=>({name:"",symbol:"",min:"",max:"",result:"",...r})):blankLimits()}));
+      if(!Array.isArray(s.products)||!s.products.length)s.products=blankState().products;
+      if(!Array.isArray(s.checks)||!s.checks.length)s.checks=blankState().checks;
+      delete s.limits;delete s.steel;delete s.appliedStandard;
+      return s;
+    }
+    let state=blankState(),records=[],catalogRows=[],options=[],ready=false,activeRecord=null,loadTimer;
+
+    function message(text,error=false){
+      $("status").textContent=text;
+      $("status").classList.toggle("error",error);
+    }
+
+    /* ======================= KẾT NỐI GOOGLE APPS SCRIPT ======================= */
+    const hasGas=typeof google!=="undefined"&&google.script&&google.script.run;
+    // Chế độ thử khi mở tệp HTML trực tiếp (không qua Apps Script): lưu trong trình duyệt.
+    const localApi=(()=>{
+      const KEY="vico-local-db";let db=null;
+      const load=()=>{if(db)return db;try{db=JSON.parse(localStorage.getItem(KEY))}catch{db=null}
+        if(!db||typeof db!=="object")db={records:[],catalog:[],options:[]};return db};
+      const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+      const clone=v=>JSON.parse(JSON.stringify(v));
+      const key=(g,s)=>gradeKey(g)+"|"+norm(s);
+      return {
+        getAllData(){return clone(load())},
+        saveRecord(rec){load();const now=new Date().toISOString();let row=db.records.find(r=>rec.id&&r.id===rec.id);
+          if(row)Object.assign(row,rec,{updated_at:now,created_at:row.created_at||rec.created_at});
+          else{row={...rec,id:"L"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),updated_at:now};db.records.push(row)}
+          persist();return clone(row)},
+        deleteRecord(id){load();db.records=db.records.filter(r=>r.id!==id);persist();return true},
+        importCatalog(rows){load();const keys=new Set(rows.map(r=>key(r.grade,r.standard)));
+          db.catalog=db.catalog.filter(r=>!keys.has(key(r.grade,r.standard))).concat(rows);persist();return clone(db.catalog)},
+        deleteCatalogGrade(g,s){load();db.catalog=db.catalog.filter(r=>key(r.grade,r.standard)!==key(g,s));persist();return clone(db.catalog)},
+        addOptions(list){load();for(const o of list){const ex=db.options.find(x=>x.type===o.type&&norm(x.value)===norm(o.value));
+          if(ex){if(o.extra)ex.extra=o.extra}else db.options.push({type:o.type,value:o.value,extra:o.extra||""})}persist();return clone(db.options)},
+        deleteOption(t,v){load();db.options=db.options.filter(o=>!(o.type===t&&norm(o.value)===norm(v)));persist();return clone(db.options)}
+      };
+    })();
+    function api(fn,...args){
+      if(hasGas)return new Promise((resolve,reject)=>google.script.run
+        .withSuccessHandler(resolve)
+        .withFailureHandler(err=>reject(err instanceof Error?err:new Error(String(err&&err.message||err))))[fn](...args));
+      return Promise.resolve().then(()=>localApi[fn](...args));
+    }
+    function hydrate(record){
+      let data={};try{data=JSON.parse(record.document_data||"{}")}catch{data={}}
+      return {...record,data:normalizeState(data)};
+    }
+
+    /* ======================= DANH MỤC MÁC THÉP ======================= */
+    // Values are mass %. Each row is tied to its own cited grade and product specification; blanks are not zero.
+    const stainlessSource="World Stainless, Stainless Steel Grade Sheets (AISI/ASTM grade sheet)";
+    const builtinCatalog=[
+      {grade:"304",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[null,.07],Si:[null,.75],Mn:[null,2],P:[null,.045],S:[null,.03],Cr:[17.5,19.5],Ni:[8,10.5]}},
+      {grade:"304L",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[null,.03],Si:[null,.75],Mn:[null,2],P:[null,.045],S:[null,.03],Cr:[17.5,19.5],Ni:[8,12]}},
+      {grade:"316",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[null,.08],Si:[null,.75],Mn:[null,2],P:[null,.045],S:[null,.03],Cr:[16,18],Ni:[10,14],Mo:[2,3]}},
+      {grade:"316L",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[null,.03],Si:[null,.75],Mn:[null,2],P:[null,.045],S:[null,.03],Cr:[16,18],Ni:[10,14],Mo:[2,3]}},
+      {grade:"321",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[null,.08],Si:[null,.75],Mn:[null,2],P:[null,.045],S:[null,.03],Cr:[17,19],Ni:[9,12],Ti:["5(C+N)",.70]}},
+      {grade:"410",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[.08,.15],Si:[null,1],Mn:[null,1],P:[null,.04],S:[null,.03],Cr:[11.5,13.5]}},
+      {grade:"430",standard:"AISI/ASTM",source:stainlessSource,limits:{C:[null,.12],Si:[null,1],Mn:[null,1],P:[null,.04],S:[null,.03],Cr:[16,18],Ni:[null,.75]}},
+      {grade:"S235JR",standard:"EN 10025-2 (phân tích mẻ nấu)",source:"EMW Stahlservice, EMW Katalog EN — EN 10025-2; kiểm tra chiều dày áp dụng",limits:{C:[null,.17],Mn:[null,1.4],P:[null,.035],S:[null,.035]}},
+      {grade:"S275JR",standard:"EN 10025-2 (phân tích mẻ nấu)",source:"EMW Stahlservice, EMW Katalog EN — EN 10025-2; kiểm tra chiều dày áp dụng",limits:{C:[null,.21],Mn:[null,1.5],P:[null,.035],S:[null,.035]}},
+      {grade:"S355JR",standard:"EN 10025-2 (phân tích mẻ nấu)",source:"EMW Stahlservice, EMW Katalog EN — EN 10025-2; kiểm tra chiều dày áp dụng",limits:{C:[null,.24],Si:[null,.55],Mn:[null,1.6],P:[null,.035],S:[null,.035]}},
+      {grade:"A36",standard:"ASTM A36 (thép kết cấu, theo dạng sản phẩm)",source:"ArcelorMittal, Structural Sections chemical composition; kiểm tra dạng sản phẩm và chiều dày",limits:{C:[null,.26],Si:[null,.4],P:[null,.04],S:[null,.05]}},
+      {grade:"A572 Gr. 50",standard:"ASTM A572 (Grade 50)",source:"ArcelorMittal, Structural Sections chemical composition; kiểm tra dạng sản phẩm và chiều dày",limits:{C:[null,.23],Si:[null,.4],Mn:[null,1.35],P:[null,.04],S:[null,.05]}},
+      {grade:"1020",standard:"SAE/AISI (thép thanh)",source:"SAE steel bar chemical composition reference (steel_chemical-comp-502503)",limits:{C:[.18,.23],Mn:[.3,.6],P:[null,.04],S:[null,.05]}},
+      {grade:"1045",standard:"SAE/AISI (thép thanh)",source:"SAE steel bar chemical composition reference (steel_chemical-comp-502503)",limits:{C:[.43,.50],Mn:[.6,.9],P:[null,.04],S:[null,.05]}},
+      {grade:"SS400",standard:"JIS G 3101 (thép thanh)",source:"Nippon Steel, Construction Handbook, SS400 round bar",limits:{P:[null,.05],S:[null,.05]}},
+      {grade:"SCM440",standard:"JIS G 4053 (phôi rèn)",source:"Jiangnan Metal, SCM440 forgings datasheet",limits:{C:[.38,.43],Si:[.15,.35],Mn:[.6,.9],P:[null,.03],S:[null,.03],Cr:[.9,1.2],Mo:[.15,.3],Ni:[null,.25]}},
+      {grade:"SKD11",standard:"JIS G 4404",source:"CCTTC, JIS SKD11 datasheet",limits:{C:[1.4,1.6],Si:[null,.4],Mn:[null,.6],P:[null,.03],S:[null,.03],Cr:[11,13],Mo:[.8,1.2],V:[.2,.5]}},
+      {grade:"1.4301",standard:"EN (giới hạn một phần)",source:"World Stainless — chỉ C, Cr, Ni được đối chiếu; các nguyên tố khác chưa xác minh theo EN",limits:{C:[null,.07],Cr:[17.5,19.5],Ni:[8,10.5]}},
+      // Chỉ đăng ký mã và họ tiêu chuẩn khi chưa xác minh được giới hạn riêng theo dạng sản phẩm.
+      ...[
+        ["Q235","GB/T 700"],["Q355","GB/T 1591"],["SPHC","JIS G 3131 (cán nóng)"],["SPCC","JIS G 3141 (cán nguội)"],
+        ["C45","EN 10083-2"],["1018","SAE/AISI (thép thanh)"],["4140","SAE/AISI (thép thanh)"],["40Cr","GB/T 3077"],
+        ["201","AISI/ASTM (kiểm tra dạng sản phẩm)"],["301","AISI/ASTM (kiểm tra dạng sản phẩm)"],["303","AISI/ASTM (kiểm tra dạng sản phẩm)"],
+        ["409","AISI/ASTM (kiểm tra dạng sản phẩm)"],["420","AISI/ASTM (kiểm tra dạng sản phẩm)"],
+        ["Q235B","GB/T 700"],["Q355B","GB/T 1591"],["SPHD","JIS G 3131 (cán nóng)"],["SPCE","JIS G 3141 (cán nguội)"],
+        ["S235J0","EN 10025-2"],["S355J2","EN 10025-2"],["A572 Gr. 60","ASTM A572"],
+        ["1.4307","EN 10088 (kiểm tra dạng sản phẩm)"],["1.4404","EN 10088 (kiểm tra dạng sản phẩm)"],
+        ["A500 Gr B","ASTM A500 (ống kết cấu)"],["A53 Gr B","ASTM A53 (ống thép)"],
+        ["A516 Gr 60","ASTM A516 (thép tấm chịu áp lực)"],["A516 Gr 70","ASTM A516 (thép tấm chịu áp lực)"],
+        ["4130","AISI/SAE (kiểm tra dạng sản phẩm)"],["4340","AISI/SAE (kiểm tra dạng sản phẩm)"],
+        ["8620","AISI/SAE (kiểm tra dạng sản phẩm)"],["52100","AISI/SAE (kiểm tra dạng sản phẩm)"],
+        ["D2","AISI (thép dụng cụ)"],["H13","AISI (thép dụng cụ)"],
+        ["1.0038","EN (kiểm tra cấp và dạng sản phẩm)"],["1.0570","EN (kiểm tra cấp và dạng sản phẩm)"],
+        ["1.7225","EN (kiểm tra dạng sản phẩm)"],["1.1191","EN (kiểm tra dạng sản phẩm)"],
+        ["1.0503","EN (kiểm tra dạng sản phẩm)"],["1.7131","EN (kiểm tra dạng sản phẩm)"],
+        ["1.3505","EN (kiểm tra dạng sản phẩm)"],
+        ["SM490","JIS G 3106 (kiểm tra cấp A/B/C và dạng sản phẩm)"],
+        ["S45C","JIS G 4051 (kiểm tra dạng sản phẩm)"],["SCM415","JIS G 4053 (kiểm tra dạng sản phẩm)"],
+        ["SUJ2","JIS G 4805 (kiểm tra dạng sản phẩm)"],["SKH51","JIS G 4403 (thép dụng cụ)"],
+        ["SKD61","JIS G 4404 (thép dụng cụ)"],
+        ["SUS304","JIS (thép không gỉ, kiểm tra dạng sản phẩm)"],["SUS316","JIS (thép không gỉ, kiểm tra dạng sản phẩm)"],
+        ["SUS420J2","JIS (thép không gỉ, kiểm tra dạng sản phẩm)"],["SUS430","JIS (thép không gỉ, kiểm tra dạng sản phẩm)"],
+        ["20#","GB/T 699 (kiểm tra dạng sản phẩm)"],["45#","GB/T 699 (kiểm tra dạng sản phẩm)"],
+        ["20CrMnTi","GB/T 3077 (kiểm tra dạng sản phẩm)"],["60Si2Mn","GB/T 1222 (thép lò xo)"],
+        ["A572 Gr 42","ASTM A572 (kiểm tra dạng sản phẩm)"],["AISI 420","AISI (kiểm tra dạng sản phẩm)"],
+        ["S355K2","EN 10025-2 (kiểm tra chiều dày)"],["SUS316L","JIS (thép không gỉ, kiểm tra dạng sản phẩm)"],
+        ["Q345B","GB/T 1591 (kiểm tra phiên bản tiêu chuẩn)"],["ISO 683-18 100Cr6","ISO 683-18 (thép ổ lăn, kiểm tra dạng sản phẩm)"]
+      ].map(([grade,standard])=>({grade,standard,source:"Chưa xác minh dữ liệu thành phần theo tiêu chuẩn và dạng sản phẩm",limits:{},verified:false}))
+    ];
+    const steelCatalog=[];
+    const steelNames={Q235:'thép kết cấu carbon',Q355:'thép kết cấu cường độ cao',SS400:'thép kết cấu thông dụng',SPHC:'thép tấm cán nóng',SPCC:'thép tấm cán nguội',A36:'thép kết cấu ASTM',C45:'thép carbon trung bình',4140:'thép hợp kim chromium molybdenum',SCM440:'thép hợp kim chromium molybdenum',SKD11:'thép dụng cụ gia công nguội',304:'thép không gỉ austenitic',316:'thép không gỉ molybdenum',430:'thép không gỉ ferritic'};
+    function gradeKey(value){return norm(value).replace(/^(en|din|astm|aisi|sae|jis|gb(?:\/t)?|iso)\s+/i,'').replace(/[\s._-]/g,'')}
+    const steelLabel=item=>`${item.grade} — ${item.standard}${item.verified===false?' — Chưa xác minh dữ liệu':''}`;
+    const gradeOf=label=>String(label||"").split(" — ")[0].trim();
+    function rebuildCatalog(){
+      const groups=new Map();
+      for(const r of catalogRows){
+        if(!r.grade||!r.element)continue;
+        const key=gradeKey(r.grade)+"|"+norm(r.standard);
+        if(!groups.has(key))groups.set(key,{grade:String(r.grade).trim(),standard:String(r.standard||"").trim(),source:r.source||"Google Sheet",limits:{},fromSheet:true});
+        const a=parseNumber(r.min),b=parseNumber(r.max);
+        groups.get(key).limits[String(r.element).trim()]=[Number.isNaN(a)?String(r.min):a,Number.isNaN(b)?String(r.max):b];
+      }
+      const sheetItems=[...groups.values()];
+      const sheetKeys=new Set(sheetItems.map(i=>gradeKey(i.grade)+"|"+norm(i.standard)));
+      const sheetGrades=new Set(sheetItems.map(i=>gradeKey(i.grade)));
+      steelCatalog.splice(0,steelCatalog.length,...sheetItems,...builtinCatalog.filter(i=>
+        !sheetKeys.has(gradeKey(i.grade)+"|"+norm(i.standard))&&!(i.verified===false&&sheetGrades.has(gradeKey(i.grade)))));
+    }
+    function steelCandidates(value){
+      const query=norm(value);
+      if(!query)return [];
+      const candidates=steelCatalog.map(item=>({...item,name:steelNames[item.grade]||'',label:steelLabel(item)}));
+      const exact=candidates.filter(item=>norm(item.label)===query||norm(item.grade)===query||gradeKey(item.grade)===gradeKey(query)||norm(`${item.standard} ${item.grade}`)===query);
+      if(exact.length)return exact;
+      return candidates.filter(item=>norm(item.label).includes(query)||gradeKey(item.grade).includes(gradeKey(query))||norm(item.name||'').includes(query));
+    }
+    function parseNumber(raw){
+      const text=String(raw ?? "").trim().replace(/\s/g,"").replace(",",".");
+      if(!text||text.toLowerCase()==="khôngquyđịnh") return null;
+      const value=Number(text);
+      return Number.isFinite(value)?value:NaN;
+    }
+    function comparison(row){
+      const value=parseNumber(row.result),min=parseNumber(row.min),max=parseNumber(row.max);
+      if(value===null) return {text:"—",className:"pending"};
+      if(Number.isNaN(value)||Number.isNaN(min)||Number.isNaN(max)||(min!==null&&max!==null&&min>max))
+        return {text:"Kiểm tra lại",className:"fail"};
+      if(min===null&&max===null) return {text:"Chưa có chuẩn",className:"pending"};
+      if((min!==null&&value<min)||(max!==null&&value>max)) return {text:"Ngoài tiêu chuẩn",className:"fail"};
+      return {text:"Đạt",className:"pass"};
+    }
+    // Trạng thái của một nhóm dòng nguyên tố: pass / fail / pending
+    function limitsStatus(limits){
+      const filled=(limits||[]).filter(row=>String(row.result||'').trim());
+      if(!filled.length)return 'pending';
+      if(filled.some(row=>comparison(row).className==='fail'))return 'fail';
+      if(filled.some(row=>comparison(row).className==='pending'))return 'pending';
+      return 'pass';
+    }
+    const STATUS_LABEL={pass:'Đạt',fail:'Ngoài tiêu chuẩn',pending:'Chưa kết luận'};
+    const documentStatusKey=data=>limitsStatus((data.chemSets||[]).flatMap(s=>s.limits||[]));
+    const documentStatus=data=>STATUS_LABEL[documentStatusKey(data)];
+    const setName=(set,i)=>[set.product||`Bộ ${i+1}`,set.heat?`mẻ ${set.heat}`:''].filter(Boolean).join(' – ');
+    const steelList=record=>String(record.steel_grade||'').split(',').map(s=>s.trim()).filter(Boolean);
+
+    /* ======================= DANH MỤC LỰA CHỌN ======================= */
+    const OPTION_TYPES={sample:"KH mẫu",criterion:"Chỉ tiêu kiểm tra",equipment:"Thiết bị kiểm tra",result:"Kết quả kiểm tra",unit:"Đơn vị tính"};
+    const DEFAULT_OPTIONS=[
+      {type:"sample",value:"Mẫu sản phẩm"},{type:"sample",value:"Sản phẩm"},
+      {type:"criterion",value:"Thành phần hóa học",extra:"Máy phân tích quang phổ"},
+      {type:"criterion",value:"Kích thước",extra:"Thước cặp, thước lá"},
+      {type:"criterion",value:"Khuyết tật",extra:"Ngoại quan"},
+      {type:"equipment",value:"Máy phân tích quang phổ"},{type:"equipment",value:"Máy phân tích quang phổ BRUKER Q4 TASMAN"},
+      {type:"equipment",value:"Thước cặp, thước lá"},{type:"equipment",value:"Ngoại quan"},
+      {type:"result",value:"Đạt"},{type:"result",value:"Không đạt"},{type:"result",value:"Đạt tiêu chuẩn"},
+      {type:"unit",value:"Cái/ Piece"},{type:"unit",value:"Bộ/ Set"},{type:"unit",value:"Kg"}
+    ];
+    const optionValues=type=>uniq([...DEFAULT_OPTIONS,...options].filter(o=>o.type===type).map(o=>o.value));
+    function defaultEquipment(criterion){
+      const hit=o=>o.type==="criterion"&&norm(o.value)===norm(criterion)&&String(o.extra||"").trim();
+      return (options.slice().reverse().find(hit)||DEFAULT_OPTIONS.find(hit))?.extra||"";
+    }
+    function collectNewOptions(){
+      const out=[],seen=new Set(),all=[...DEFAULT_OPTIONS,...options];
+      const push=(type,value,extra)=>{
+        value=String(value||"").trim();if(!value)return;
+        const k=type+"|"+norm(value);if(seen.has(k))return;
+        extra=String(extra||"").trim();
+        const known=all.find(o=>o.type===type&&norm(o.value)===norm(value));
+        if(known&&(!extra||norm(known.extra)===norm(extra)||norm(defaultEquipment(value))===norm(extra)))return;
+        seen.add(k);out.push({type,value,extra});
+      };
+      for(const r of state.checks){push("sample",r.sample);push("criterion",r.criterion,r.equipment);push("equipment",r.equipment);push("result",r.result)}
+      for(const p of state.products)push("unit",p.unit);
+      for(const s of state.chemSets)push("sample",s.sample);
+      return out;
+    }
+    function fillList(id,values){$(id).innerHTML=values.map(v=>`<option value="${escapeHtml(v)}"></option>`).join("")}
+    function renderLists(){
+      for(const type of Object.keys(OPTION_TYPES))fillList("list-"+type,optionValues(type));
+      fillList("customer-options",uniq(records.map(r=>r.customer_name)));
+      fillList("product-options",uniq([...records.map(r=>r.product_name),...records.flatMap(r=>(r.data.products||[]).map(p=>p.name))]));
+      fillList("steel-options",uniq(steelCatalog.map(steelLabel)));
+      renderChemProductList();
+    }
+    function renderChemProductList(){
+      fillList("chem-product-options",uniq([...state.products.map(p=>p.name),state.product]));
+    }
+
+    /* ======================= NHẬP LIỆU ======================= */
+    function selectCustomer(){
+      const match=records.slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")))
+        .find(r=>norm(r.customer_name)===norm(state.customer));
+      if(match?.data.address){state.address=match.data.address;$("address").value=state.address}
+    }
+    const LISTS={products:{name:"product-options",unit:"list-unit"},checks:{sample:"list-sample",criterion:"list-criterion",equipment:"list-equipment",result:"list-result"}};
+    const GROUP_KEYS={products:["name","unit","quantity"],checks:["sample","criterion","equipment","result"]};
+    function cell(group,index,key,value){
+      const list=LISTS[group]?.[key];
+      return `<td><input aria-label="${escapeHtml(key)} dòng ${index+1}" data-group="${group}" data-index="${index}" data-key="${key}" value="${escapeHtml(value)}" autocomplete="off"${list?` list="${list}"`:""}></td>`;
+    }
+    function renderRows(group){
+      const keys=GROUP_KEYS[group];
+      $(group+"-body").innerHTML=state[group].map((row,i)=>`<tr>
+        <td>${i+1}</td>${keys.map(key=>cell(group,i,key,row[key])).join("")}
+        <td><button type="button" class="small-button" tabindex="-1" data-remove="${group}" data-index="${i}" aria-label="Xóa dòng ${i+1}">×</button></td>
+      </tr>`).join("");
+    }
+    function renderChemSets(){
+      $("chem-sets").innerHTML=state.chemSets.map((set,s)=>`
+        <div class="chem-set" data-set-block="${s}">
+          <div class="chem-set-head"><strong>Bộ thành phần hóa học ${s+1}</strong>
+            <button type="button" class="small-button" tabindex="-1" data-remove-set="${s}">Xóa bộ này</button></div>
+          <div class="field-grid chem-fields">
+            <div class="field"><label for="set-${s}-product">Sản phẩm:</label><input id="set-${s}-product" data-set="${s}" data-setkey="product" list="chem-product-options" autocomplete="off" value="${escapeHtml(set.product)}"></div>
+            <div class="field"><label for="set-${s}-heat">Mẻ đúc / Số mẻ:</label><input id="set-${s}-heat" data-set="${s}" data-setkey="heat" autocomplete="off" value="${escapeHtml(set.heat)}"></div>
+            <div class="field"><label for="set-${s}-sample">Ký hiệu mẫu:</label><input id="set-${s}-sample" data-set="${s}" data-setkey="sample" list="list-sample" autocomplete="off" value="${escapeHtml(set.sample)}"></div>
+            <div class="field"><label for="set-${s}-steel">Mác thép:</label><input id="set-${s}-steel" data-set="${s}" data-setkey="steel" list="steel-options" autocomplete="off" value="${escapeHtml(set.steel)}"></div>
+            <div class="field wide" data-variant-field="${s}" hidden><label for="set-${s}-variant">Chọn mác thép cụ thể:</label><select id="set-${s}-variant" data-variant="${s}"></select></div>
+          </div>
+          <table class="entry-table">
+            <thead><tr><th style="width:24%">Nguyên tố</th><th style="width:10%">Ký hiệu</th><th style="width:13%">Min (%)</th><th style="width:13%">Max (%)</th><th style="width:14%">Thực tế (%)</th><th>Đánh giá</th><th style="width:7%">Xóa</th></tr></thead>
+            <tbody data-limits-body="${s}"></tbody>
+          </table>
+          <button type="button" class="small-button" data-add-limit="${s}">+ Thêm nguyên tố</button>
+        </div>`).join("");
+      state.chemSets.forEach((_,s)=>{renderSetLimits(s);updateVariant(s)});
+    }
+    function renderSetLimits(s){
+      const body=document.querySelector(`[data-limits-body="${s}"]`);if(!body)return;
+      body.innerHTML=state.chemSets[s].limits.map((row,i)=>{
+        const result=comparison(row);
+        return `<tr data-limit-row="${i}">
+          ${["name","symbol","min","max","result"].map(key=>`<td><input aria-label="${escapeHtml(key)} nguyên tố ${i+1} bộ ${s+1}" data-set="${s}" data-limit="${i}" data-key="${key}" value="${escapeHtml(row[key])}" autocomplete="off"${["min","max","result"].includes(key)?' inputmode="decimal"':""}></td>`).join("")}
+          <td><span class="compare ${result.className}">${result.text}</span></td>
+          <td><button type="button" class="small-button" tabindex="-1" data-set="${s}" data-remove-limit="${i}" aria-label="Xóa nguyên tố ${i+1}">×</button></td>
+        </tr>`;
+      }).join("");
+    }
+    function updateComparison(s,i){
+      const label=document.querySelector(`[data-limits-body="${s}"] [data-limit-row="${i}"] .compare`);
+      if(!label)return;
+      const result=comparison(state.chemSets[s].limits[i]);
+      label.className=`compare ${result.className}`;
+      label.textContent=result.text;
+    }
+    function steelState(set){
+      const matches=steelCandidates(set.steel);
+      const exact=matches.find(m=>norm(m.label)===norm(set.steel));
+      const chosen=exact||(matches.length===1&&gradeKey(matches[0].grade)===gradeKey(set.steel)?matches[0]:null);
+      return {matches,chosen};
+    }
+    function updateVariant(s){
+      const set=state.chemSets[s],{matches,chosen}=steelState(set);
+      const field=document.querySelector(`[data-variant-field="${s}"]`),select=document.querySelector(`[data-variant="${s}"]`);
+      if(!field||!select)return;
+      const show=!chosen&&matches.length>0;
+      field.hidden=!show;
+      select.innerHTML=show?`<option value="">Chọn mác thép cụ thể</option>`+matches.map((m,i)=>`<option value="${i}">${escapeHtml(m.label)}</option>`).join(""):"";
+    }
+    function selectSteel(s,onlyExact){
+      const {matches,chosen}=steelState(state.chemSets[s]);
+      updateVariant(s);
+      if(onlyExact&&!chosen)return;
+      applySteel(s,chosen,matches.length);
+    }
+    function applySteel(s,chosen,count){
+      const set=state.chemSets[s],hadCatalog=!!set.appliedStandard;
+      set.appliedStandard=chosen?.standard||"";
+      if(chosen){
+        for(const symbol of Object.keys(chosen.limits)){
+          if(!set.limits.some(row=>norm(row.symbol)===norm(symbol)))set.limits.push({name:ELEMENT_NAMES[symbol]||symbol,symbol,min:"",max:"",result:""});
+        }
+        set.limits.forEach(row=>{
+          const key=Object.keys(chosen.limits).find(k=>norm(k)===norm(row.symbol));
+          const bounds=key?chosen.limits[key]:null;
+          row.min=!bounds?"":bounds[0]!==undefined&&bounds[0]!==null&&bounds[0]!==""?String(bounds[0]).replace(".",","):NOT_SPECIFIED;
+          row.max=!bounds?"":bounds[1]!==undefined&&bounds[1]!==null&&bounds[1]!==""?String(bounds[1]).replace(".",","):NOT_SPECIFIED;
+        });
+      }else if(hadCatalog){
+        set.limits.forEach(row=>{row.min="";row.max=""});
+      }
+      renderSetLimits(s);
+      const tag=`Bộ ${s+1}: `;
+      message(chosen?.verified===false?`${tag}chưa xác minh dữ liệu thành phần của ${chosen.grade} theo ${chosen.standard}; không tự điền giới hạn. Có thể nhập thủ công.`
+        :chosen?`${tag}đã nạp thành phần hóa học của ${chosen.label} (${chosen.source}); có thể sửa thủ công.`
+        :count?`${tag}chọn mác thép cụ thể trong danh sách để nạp thành phần hóa học.`
+        :`${tag}mác thép này chưa có trong danh mục — nhập giới hạn thủ công hoặc thêm vào Danh mục mác thép.`);
+    }
+    function renderAll(){
+      for(const key of ["customer","address","date","product","sample","standard"])$(key).value=state[key]||"";
+      renderRows("products");
+      renderRows("checks");
+      renderChemSets();
+      renderChemProductList();
+    }
+    for(const key of ["customer","address","date","product","sample","standard"]){
+      $(key).addEventListener("input",event=>{state[key]=event.target.value;if(key==="product")renderChemProductList()});
+    }
+    $("customer").addEventListener("change",selectCustomer);
+
+    $("entry").addEventListener("input",event=>{
+      const t=event.target,d=t.dataset;
+      if(d.group&&d.index!==undefined&&d.key){state[d.group][Number(d.index)][d.key]=t.value;if(d.group==="products")renderChemProductList();return}
+      if(d.set!==undefined&&d.limit!==undefined&&d.key){state.chemSets[Number(d.set)].limits[Number(d.limit)][d.key]=t.value;updateComparison(Number(d.set),Number(d.limit));return}
+      if(d.set!==undefined&&d.setkey){state.chemSets[Number(d.set)][d.setkey]=t.value;if(d.setkey==="steel")selectSteel(Number(d.set),true)}
+    });
+    $("entry").addEventListener("change",event=>{
+      const t=event.target,d=t.dataset;
+      if(d.set!==undefined&&d.setkey==="steel"){selectSteel(Number(d.set),false);return}
+      if(d.variant!==undefined){
+        const s=Number(d.variant),set=state.chemSets[s],{matches}=steelState(set),item=matches[Number(t.value)];
+        if(t.value!==""&&item){
+          set.steel=item.label;
+          const input=$(`set-${s}-steel`);if(input)input.value=item.label;
+          updateVariant(s);applySteel(s,item,matches.length);
+          $(`set-${s}-steel`)?.focus();
+        }
+        return;
+      }
+      if(d.group==="checks"&&d.key==="criterion"){
+        const row=state.checks[Number(d.index)];
+        if(!String(row.equipment||"").trim()){
+          const eq=defaultEquipment(row.criterion);
+          if(eq){row.equipment=eq;const input=t.closest("tr").querySelector('[data-key="equipment"]');if(input)input.value=eq}
+        }
+      }
+    });
+    $("entry").addEventListener("click",event=>{
+      const b=event.target.closest("button");if(!b)return;
+      const d=b.dataset;
+      if(d.removeLimit!==undefined){const s=Number(d.set);state.chemSets[s].limits.splice(Number(d.removeLimit),1);renderSetLimits(s);return}
+      if(d.addLimit!==undefined){
+        const s=Number(d.addLimit);state.chemSets[s].limits.push({name:"",symbol:"",min:"",max:"",result:""});renderSetLimits(s);
+        const rows=document.querySelectorAll(`[data-limits-body="${s}"] tr`);rows[rows.length-1]?.querySelector("input")?.focus();return;
+      }
+      if(d.removeSet!==undefined){
+        if(b.dataset.confirm!=="yes"){
+          b.dataset.confirm="yes";b.textContent="Bấm lần nữa để xóa bộ";
+          setTimeout(()=>{if(b.isConnected){b.dataset.confirm="";b.textContent="Xóa bộ này"}},3000);return;
+        }
+        state.chemSets.splice(Number(d.removeSet),1);
+        if(!state.chemSets.length)state.chemSets.push(blankSet());
+        renderChemSets();return;
+      }
+      if(d.remove){state[d.remove].splice(Number(d.index),1);if(!state[d.remove].length)addRow(d.remove,false);renderRows(d.remove);if(d.remove==="products")renderChemProductList()}
+    });
+    function addRow(group,render=true){
+      state[group].push(group==="products"?{name:"",unit:"Cái/ Piece",quantity:""}:{sample:"",criterion:"",equipment:"",result:""});
+      if(render)renderRows(group);
+    }
+    $("add-product").addEventListener("click",()=>{addRow("products");focusRow("products-body",-1,1)});
+    $("add-check").addEventListener("click",()=>{addRow("checks");focusRow("checks-body",-1,1)});
+    $("add-set").addEventListener("click",()=>{
+      const last=state.chemSets[state.chemSets.length-1];
+      const used=new Set(state.chemSets.map(s=>norm(s.product)));
+      const next=state.products.map(p=>p.name).find(n=>String(n||"").trim()&&!used.has(norm(n)))||"";
+      const set=blankSet(next);
+      if(last){set.steel=last.steel;set.appliedStandard=last.appliedStandard;set.limits=last.limits.map(r=>({...r,result:""}))}
+      state.chemSets.push(set);renderChemSets();
+      $(`set-${state.chemSets.length-1}-${next?"heat":"product"}`)?.focus();
+      message(`Đã thêm bộ thành phần ${state.chemSets.length}${last?.steel?` (giữ mác thép ${gradeOf(last.steel)} của bộ trước, có thể đổi)`:""}.`);
+    });
+    $("new-document").addEventListener("click",()=>{state=blankState();activeRecord=null;renderAll();message("Biểu mẫu mới đã sẵn sàng.");$("customer").focus()});
+
+    /* ---------- Phím Tab / Enter ---------- */
+    function focusables(){
+      return [...document.querySelectorAll("#entry .entry-paper input, #entry .entry-paper select")]
+        .filter(el=>!el.disabled&&el.tabIndex>=0&&el.offsetParent!==null);
+    }
+    function focusEl(el){if(!el)return;el.focus();try{if(el.select&&el.type!=="date")el.select()}catch{}}
+    function focusNext(el,dir=1){const list=focusables(),i=list.indexOf(el);focusEl(list[i+dir])}
+    function focusRow(bodyId,rowIndex,col){
+      const rows=$(bodyId).rows,row=rows[rowIndex<0?rows.length+rowIndex:rowIndex];
+      focusEl(row?.children[col]?.querySelector("input"));
+    }
+    $("entry").addEventListener("keydown",event=>{
+      if(event.key!=="Enter"||event.isComposing||event.altKey||event.ctrlKey||event.metaKey)return;
+      const t=event.target;
+      if(!(t instanceof HTMLInputElement)||!t.closest(".entry-paper"))return;
+      event.preventDefault();
+      const td=t.closest("td"),tr=t.closest("tr"),tbody=t.closest("tbody");
+      if(!td||!tbody){focusNext(t,event.shiftKey?-1:1);return}
+      const col=[...tr.children].indexOf(td),rows=[...tbody.rows],ri=rows.indexOf(tr);
+      const target=rows[ri+(event.shiftKey?-1:1)];
+      if(target){focusEl(target.children[col]?.querySelector("input"));return}
+      if(event.shiftKey){focusNext(t,-1);return}
+      const group=t.dataset.group;
+      if(group&&GROUP_KEYS[group].some(k=>String(state[group][ri][k]||"").trim())){
+        addRow(group);focusRow(tbody.id,-1,col);return;
+      }
+      focusNext(t,1);
+    });
+
+    /* ---------- Lưu hồ sơ ---------- */
+    $("save-options").addEventListener("click",async()=>{
+      const list=collectNewOptions();
+      if(!list.length){message("Không có giá trị mới cần lưu vào danh mục.");return}
+      try{options=await api("addOptions",list);renderLists();renderOptionManager();message(`Đã lưu ${list.length} giá trị mới vào danh mục lựa chọn.`)}
+      catch(err){message("Không lưu được danh mục: "+err.message,true)}
+    });
+    $("save-document").addEventListener("click",async event=>{
+      const button=event.currentTarget;
+      if(!ready){message("Chưa tải được dữ liệu. Vui lòng thử lại.",true);return}
+      const productName=state.product.trim()||state.products.map(p=>p.name).filter(n=>String(n||"").trim()).join(", ");
+      if(!state.customer.trim()||!productName){message("Vui lòng nhập khách hàng và tên sản phẩm.",true);return}
+      const now=new Date().toISOString();
+      if(!state.recordCode)state.recordCode=`VICO-${now.slice(2,10).replaceAll('-','')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+      if(!state.createdAt)state.createdAt=now;
+      const doc=JSON.stringify(state);
+      if(doc.length>CONFIG.maxDocumentLength){message("Hồ sơ quá lớn để lưu trong một ô Google Sheet. Hãy tách bớt bộ thành phần sang phiếu khác.",true);return}
+      const payload={
+        id:activeRecord||"",record_code:state.recordCode,created_at:state.createdAt,
+        customer_name:state.customer.trim(),product_name:productName,
+        steel_grade:uniq(state.chemSets.map(s=>gradeOf(s.steel))).join(", "),
+        status:documentStatus(state),address:state.address,document_data:doc
+      };
+      button.disabled=true;button.textContent="Đang lưu";
+      try{
+        const saved=hydrate(await api("saveRecord",payload));
+        const idx=records.findIndex(r=>r.id===saved.id);
+        if(idx<0)records.push(saved);else records[idx]=saved;
+        activeRecord=saved.id;
+        const newOptions=collectNewOptions();
+        if(newOptions.length){try{options=await api("addOptions",newOptions)}catch{}}
+        refreshViews();renderReports();
+        message(`Đã lưu hồ sơ ${state.recordCode} vào Google Sheet${newOptions.length?` và thêm ${newOptions.length} giá trị mới vào danh mục lựa chọn`:""}.`);
+      }catch(err){message("Không lưu được hồ sơ: "+err.message,true)}
+      finally{button.disabled=false;button.textContent="Lưu hồ sơ"}
+    });
+
+    /* ======================= BẢNG TỔNG HỢP ======================= */
+    function updateRegisterFilters(){
+      const sets=[["register-product",records.map(r=>r.product_name)],["register-customer",records.map(r=>r.customer_name)],["register-steel",records.flatMap(steelList)]];
+      for(const [id,raw] of sets){
+        const select=$(id),selected=select.value,values=uniq(raw);
+        select.innerHTML='<option value="">Tất cả</option>'+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+        select.value=values.includes(selected)?selected:'';
+      }
+    }
+    function renderRegister(){
+      const field=$('register-field').value,keyword=norm($('register-search').value);
+      const docs=records.slice().sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
+      const filtered=docs.filter(r=>{
+        const values={product:[r.product_name,...r.data.chemSets.map(s=>s.product)].join(' '),customer:r.customer_name,code:r.record_code||r.id,steel:r.steel_grade,heat:r.data.chemSets.map(s=>s.heat).join(' ')};
+        return (!keyword||(field==='all'?Object.values(values).some(v=>norm(v).includes(keyword)):norm(values[field]).includes(keyword)))&&
+          (!$('register-product').value||r.product_name===$('register-product').value)&&
+          (!$('register-customer').value||r.customer_name===$('register-customer').value)&&
+          (!$('register-steel').value||steelList(r).includes($('register-steel').value));
+      });
+      $('register-body').innerHTML=filtered.map((r,i)=>{
+        const id=escapeHtml(r.id),status=documentStatus(r.data),sets=r.data.chemSets.length;
+        return `<tr><td>${i+1}</td><td>${reportValue(r.record_code||r.id)}</td><td>${reportDate(String(r.created_at||r.updated_at||'').slice(0,10))}</td><td>${reportValue(r.product_name)}${sets>1?`<br><span class="muted">${sets} bộ thành phần</span>`:''}</td><td>${reportValue(r.customer_name)}</td><td>${reportValue(r.address||r.data.address)}</td><td>${reportValue(r.steel_grade)}</td><td class="${status==='Ngoài tiêu chuẩn'?'result-fail':status==='Đạt'?'result-pass':''}">${status}</td><td><button type="button" data-open-record="${id}">Xem / Nạp</button> <button type="button" data-delete-record="${id}" class="delete">Xóa</button></td></tr>`;
+      }).join('')||'<tr><td colspan="9">Không có hồ sơ phù hợp.</td></tr>';
+      $('register-message').textContent=`Hiển thị ${filtered.length} / ${docs.length} hồ sơ`;
+    }
+    for(const id of ['register-field','register-search','register-product','register-customer','register-steel'])$(id).addEventListener('input',renderRegister);
+    $('register-body').addEventListener('click',async event=>{
+      const open=event.target.closest('[data-open-record]'),del=event.target.closest('[data-delete-record]');
+      if(open){
+        const record=records.find(r=>r.id===open.dataset.openRecord);if(!record)return;
+        state=normalizeState(JSON.parse(JSON.stringify(record.data)));activeRecord=record.id;
+        renderAll();renderReports();message(`Đã nạp hồ sơ ${state.recordCode||''} vào biểu mẫu.`);window.scrollTo({top:0,behavior:'smooth'});return;
+      }
+      if(!del)return;
+      if(del.dataset.confirm!=='yes'){
+        del.dataset.confirm='yes';del.textContent='Xác nhận xóa?';
+        const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Hủy';
+        cancel.onclick=()=>{del.dataset.confirm='';del.textContent='Xóa';cancel.remove()};del.after(cancel);return;
+      }
+      const record=records.find(r=>r.id===del.dataset.deleteRecord);
+      if(!record){$('register-message').textContent='Hồ sơ không còn tồn tại.';return}
+      del.disabled=true;del.textContent='Đang xóa';
+      try{
+        await api('deleteRecord',record.id);
+        records=records.filter(r=>r.id!==record.id);
+        if(activeRecord===record.id)activeRecord=null;
+        refreshViews();$('register-message').textContent='Đã xóa hồ sơ khỏi Google Sheet.';
+      }catch(err){$('register-message').textContent='Không xóa được: '+err.message;del.disabled=false;del.textContent='Xóa';del.dataset.confirm=''}
+    });
+
+    /* ======================= PHIẾU IN ======================= */
+    const reportValue=value=>escapeHtml(value||"—");
+    function reportDate(value){
+      if(!value)return "—";
+      const parts=String(value).split("-");
+      return parts.length===3?escapeHtml(`${parts[2]}/${parts[1]}/${parts[0]}`):reportValue(value);
+    }
+    const steelDisplay=label=>String(label||"").replace(" — Chưa xác minh dữ liệu","");
+    const baseNumber=()=>state.recordCode||(state.date?state.date.replaceAll("-","").slice(2):"—");
+    function renderReports(){
+      $("product-meta").innerHTML=`<div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)}</div>
+        <div><strong>Địa chỉ <em>/Address:</em></strong> ${reportValue(state.address)}</div>
+        <div><strong>Ngày kiểm tra <em>/Date:</em></strong> ${reportDate(state.date)}</div>`;
+      const products=state.products.filter(row=>row.name||row.quantity);
+      $("report-products").innerHTML=(products.length?products:[{name:state.product,unit:"Cái/ Piece",quantity:""}])
+        .map((row,i)=>`<tr><td class="center">${i+1}</td><td>${reportValue(row.name)}</td><td class="center">${reportValue(row.unit)}</td><td class="center">${reportValue(row.quantity)}</td></tr>`).join("");
+      const checks=state.checks.filter(row=>row.sample||row.criterion||row.equipment||row.result);
+      $("report-checks").innerHTML=(checks.length?checks:[
+        {sample:"Mẫu sản phẩm",criterion:"Thành phần hóa học",equipment:"Máy phân tích quang phổ",result:"Đạt tiêu chuẩn (khi đủ kết quả)"},
+        {sample:"Sản phẩm",criterion:"Kích thước",equipment:"Thước cặp, thước lá",result:"—"},
+        {sample:"Sản phẩm",criterion:"Khuyết tật",equipment:"Ngoại quan",result:"—"}
+      ]).map((row,i)=>`<tr><td class="center">${i+1}</td><td class="italic">${reportValue(row.sample||state.sample)}</td><td class="italic">${reportValue(row.criterion)}</td><td class="italic">${reportValue(row.equipment)}</td><td class="italic">${reportValue(row.result)}</td></tr>`).join("");
+
+      const used=state.chemSets.map((set,i)=>({set,i})).filter(({set})=>set.product||set.heat||set.steel||set.limits.some(r=>String(r.result||"").trim()));
+      $("chem-summary").hidden=!used.length;
+      $("report-chem").innerHTML=used.map(({set,i},n)=>{
+        const st=limitsStatus(set.limits),filled=set.limits.some(r=>String(r.result||"").trim());
+        const label=!filled?"Chưa có kết quả":STATUS_LABEL[st];
+        return `<tr><td class="center">${n+1}</td><td>${reportValue(set.product||state.product)}</td><td class="center">${reportValue(set.heat)}</td><td class="center">${reportValue(steelDisplay(set.steel))}</td><td class="center ${st==='fail'?'result-fail':st==='pass'&&filled?'result-pass':''}">${label}</td></tr>`;
+      }).join("");
+
+      const anyFilled=state.chemSets.some(s=>s.limits.some(r=>String(r.result||"").trim()));
+      const failed=state.chemSets.map((s,i)=>({s,i})).filter(({s})=>limitsStatus(s.limits)==="fail");
+      $("product-conclusion").textContent=!anyFilled
+        ?"Kết luận / Conclusion: Chưa có kết quả thành phần hóa học để kết luận."
+        :failed.length
+          ?`Kết luận / Conclusion: Có chỉ tiêu ngoài tiêu chuẩn hoặc cần kiểm tra lại (${failed.map(({s,i})=>setName(s,i)).join("; ")}).`
+          :"Kết luận / Conclusion: Sản phẩm đảm bảo yêu cầu kỹ thuật xuất xưởng.";
+      $("product-number").textContent=baseNumber();
+      renderTestReport();
+    }
+    function renderTestReport(){
+      const filter=$("test-set-filter"),current=filter.value;
+      filter.innerHTML=`<option value="all">Tất cả bộ thành phần (${state.chemSets.length})</option>`+
+        state.chemSets.map((s,i)=>`<option value="${i}">Bộ ${i+1}: ${escapeHtml(setName(s,i))}</option>`).join("");
+      filter.value=[...filter.options].some(o=>o.value===current)?current:"all";
+      const head=document.querySelector("#product-report .paper-head").outerHTML;
+      const signatures=`<div class="signatures" style="margin-top:4mm">
+        <div>KỸ THUẬT VIÊN<br><em>INSPECTOR</em><span class="signature-name">TRẦN THANH TÙNG</span></div>
+        <div>T. PHÒNG KSCL<br><em>TECHNICAL DEPARTMENT</em><span class="signature-name">ĐỖ XUÂN HỘI</span></div>
+        <div>PHÊ DUYỆT<br><em>APPROVED</em></div></div>`;
+      const total=state.chemSets.length,base=baseNumber();
+      $("test-pages").innerHTML=state.chemSets.map((set,s)=>({set,s})).filter(({s})=>filter.value==="all"||String(s)===filter.value).map(({set,s})=>{
+        const number=total>1&&base!=="—"?`${base}-${String(s+1).padStart(2,"0")}`:base;
+        const rows=set.limits.filter(r=>String(r.name||r.symbol||"").trim());
+        return `<article class="paper" aria-label="Kết quả thử nghiệm bộ ${s+1}"><div class="paper-inner">${head}
+          <div class="number-line"><span><strong>Số/No.:</strong> &nbsp; ${escapeHtml(number)}</span><span>Trang/Page: &nbsp; 1/1</span></div>
+          <h1 class="report-title">KẾT QUẢ THỬ NGHIỆM</h1>
+          <p class="subtitle">TEST RESULTS</p>
+          <div class="report-info">
+            <div><strong>Mẫu thử <em>/Sample:</em></strong> ${reportValue(set.sample||state.sample||set.product||state.product)}</div>
+            <div><strong>Sản phẩm <em>/Product:</em></strong> ${reportValue(set.product||state.product)}</div>
+            <div><strong>Mẻ đúc <em>/Heat No.:</em></strong> ${reportValue(set.heat)} &nbsp;&nbsp; <strong>Mác thép <em>/Steel grade:</em></strong> ${reportValue(steelDisplay(set.steel))}</div>
+            <div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)}</div>
+            <div><strong>Ngày thử nghiệm <em>/Date:</em></strong> ${reportDate(state.date)}</div>
+          </div>
+          <table class="report-table">
+            <thead><tr><th style="width:8%">TT<br><em>Item</em></th><th colspan="2" style="width:39%">TÊN CHỈ TIÊU<br><em>Specification</em></th><th style="width:32%">THIẾT BỊ KIỂM TRA<br><em>Test machine</em></th><th style="width:21%">KẾT QUẢ<br><em>Results</em></th></tr></thead>
+            <tbody>
+              <tr><td class="center">1</td><td><strong>Thành phần hóa học</strong><br><em>Chemical composition</em></td><td class="center">%</td><td class="center"><strong>Máy phân tích quang phổ</strong><br><em>BRUKER Q4 TASMAN</em></td><td></td></tr>
+              ${rows.map(row=>`<tr><td class="center">•</td><td>${escapeHtml(row.name)}</td><td class="center">${escapeHtml(row.symbol)}</td><td></td><td class="center ${comparison(row).className==='fail'?'result-fail':''}">${reportValue(row.result)}</td></tr>`).join("")}
+            </tbody>
+          </table>${signatures}</div></article>`;
+      }).join("");
+    }
+    $("test-set-filter").addEventListener("change",renderTestReport);
+    document.querySelectorAll("[data-print]").forEach(b=>b.addEventListener("click",()=>{renderReports();window.print()}));
+
+    /* ======================= DASHBOARD ======================= */
+    const dashboardCharts={};
+    function updateDashboardFilters(){
+      for(const [id,raw,label] of [["dash-customer",records.map(r=>r.customer_name),"Tất cả khách hàng"],["dash-steel",records.flatMap(steelList),"Tất cả mác thép"]]){
+        const select=$(id),current=select.value,values=uniq(raw);
+        select.innerHTML=`<option value="">${label}</option>`+values.map(v=>`<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+        select.value=values.includes(current)?current:"";
+      }
+    }
+    function drawChart(id,type,labels,datasets,options={}){
+      if(!window.Chart)return;
+      Chart.defaults.font.family='Arial';
+      if(dashboardCharts[id])dashboardCharts[id].destroy();
+      dashboardCharts[id]=new Chart($(id),{type,data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:type==='doughnut'?'right':'bottom',labels:{boxWidth:10,font:{size:10}}}},scales:type==='doughnut'?{}:{y:{beginAtZero:true,grid:{display:false},ticks:{precision:0,font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:10}}}},...options}});
+    }
+    function renderDashboard(){
+      const from=$('dash-from').value,to=$('dash-to').value,customer=$('dash-customer').value,steel=$('dash-steel').value;
+      const docs=records.map(record=>({record,data:record.data,status:documentStatusKey(record.data),date:record.data.date||String(record.updated_at||'').slice(0,10)}))
+        .filter(item=>(!from||item.date>=from)&&(!to||item.date<=to)&&(!customer||item.record.customer_name===customer)&&(!steel||steelList(item.record).includes(steel)));
+      const count=status=>docs.filter(item=>item.status===status).length;
+      const pass=count('pass'),fail=count('fail'),pending=count('pending');
+      $('dash-record-count').textContent=ready?`${docs.length} / ${records.length} phiếu đang hiển thị`:'Đang tải dữ liệu';
+      for(const [id,val] of [['kpi-total',docs.length],['kpi-pass',pass],['kpi-fail',fail],['kpi-rate',docs.length?`${Math.round(pass/docs.length*100)}%`:'0%'],['kpi-customers',new Set(docs.map(d=>norm(d.record.customer_name)).filter(Boolean)).size],['kpi-sets',docs.reduce((n,d)=>n+d.data.chemSets.length,0)]])$(id).textContent=val;
+      const months=[...new Set(docs.map(d=>d.date.slice(0,7)).filter(Boolean))].sort().slice(-8);
+      const perMonth=(month,status)=>docs.filter(d=>d.date.startsWith(month)&&d.status===status).length;
+      const monthLabels=months.map(m=>m.slice(5)+'/'+m.slice(2,4));
+      drawChart('chart-trend','bar',monthLabels,[{label:'Đạt',data:months.map(m=>perMonth(m,'pass')),backgroundColor:'#2aa37b',borderRadius:3},{label:'Ngoài tiêu chuẩn',data:months.map(m=>perMonth(m,'fail')),backgroundColor:'#d85e64',borderRadius:3},{label:'Chưa kết luận',data:months.map(m=>perMonth(m,'pending')),backgroundColor:'#aeb8c6',borderRadius:3}]);
+      drawChart('chart-status','doughnut',['Đạt','Ngoài tiêu chuẩn','Chưa kết luận'],[{data:[pass,fail,pending],backgroundColor:['#2aa37b','#d85e64','#aeb8c6'],borderWidth:0}],{cutout:'68%'});
+      drawChart('chart-rate','line',monthLabels,[{label:'Tỷ lệ đạt (%)',data:months.map(m=>{const total=docs.filter(d=>d.date.startsWith(m)).length;return total?Math.round(perMonth(m,'pass')/total*100):0}),borderColor:'#397bd5',backgroundColor:'#397bd5',tension:.35,pointRadius:3}],{scales:{y:{beginAtZero:true,max:100,grid:{display:false},ticks:{callback:v=>v+'%'}},x:{grid:{display:false}}}});
+      const byGrade=new Map();
+      for(const d of docs)for(const set of d.data.chemSets){
+        const g=gradeOf(set.steel)||'Chưa xác định',st=limitsStatus(set.limits);
+        if(!byGrade.has(g))byGrade.set(g,{pass:0,fail:0});
+        if(st==='pass')byGrade.get(g).pass++;if(st==='fail')byGrade.get(g).fail++;
+      }
+      const grades=[...byGrade.keys()].slice(0,10);
+      drawChart('chart-steel','bar',grades,[{label:'Đạt',data:grades.map(g=>byGrade.get(g).pass),backgroundColor:'#397bd5',borderRadius:3},{label:'Ngoài tiêu chuẩn',data:grades.map(g=>byGrade.get(g).fail),backgroundColor:'#e28e46',borderRadius:3}]);
+      $('dash-recent').innerHTML=docs.sort((a,b)=>b.date.localeCompare(a.date)).slice(0,6).map(d=>`<tr><td>${reportDate(d.date)}</td><td>${reportValue(d.record.customer_name)}<br><small>${reportValue(d.record.product_name)}</small></td><td class="${d.status==='fail'?'bad':d.status==='pass'?'good':''}">${d.status==='fail'?'Ngoài chuẩn':d.status==='pass'?'Đạt':'Chưa kết luận'}</td></tr>`).join('')||'<tr><td colspan="3" class="empty-dash">Chưa có phiếu phù hợp bộ lọc</td></tr>';
+    }
+    for(const id of ['dash-from','dash-to','dash-customer','dash-steel'])$(id).addEventListener('change',renderDashboard);
+    $('dash-reset').addEventListener('click',()=>{for(const id of ['dash-from','dash-to','dash-customer','dash-steel'])$(id).value='';renderDashboard()});
+    $('reload-data').addEventListener('click',initialize);
+
+    /* ======================= DANH MỤC: MÁC THÉP ======================= */
+    let importRows=[];
+    function importMessage(text,error=false){$('import-status').textContent=text;$('import-status').style.color=error?'#b30020':'#34465d'}
+    const fmtBound=v=>v===null||v===undefined||v===''?'':String(v).replace('.',',');
+    function limitsSummary(limits){
+      return Object.entries(limits).map(([sym,[a,b]])=>{
+        const lo=fmtBound(a),hi=fmtBound(b);
+        return `${sym} ${lo&&hi?`${lo}–${hi}`:hi?`≤ ${hi}`:lo?`≥ ${lo}`:''}`.trim();
+      }).join('; ');
+    }
+    function renderCatalog(){
+      const sheetCount=steelCatalog.filter(i=>i.fromSheet).length;
+      $('catalog-count').textContent=`${sheetCount} mác thép trong Google Sheet (trang MacThep) · ${steelCatalog.length-sheetCount} mác có sẵn trong ứng dụng.`;
+      const q=norm($('catalog-search').value);
+      const items=steelCatalog.filter(g=>!q||norm(g.grade).includes(q)||norm(g.standard).includes(q));
+      $('catalog-list').innerHTML=items.length?`<table class="register-table"><thead><tr><th>Mác thép</th><th>Tiêu chuẩn</th><th>Giới hạn (%)</th><th>Nguồn dữ liệu</th><th>Lưu ở</th><th>Thao tác</th></tr></thead><tbody>${items.map(g=>`<tr><td>${escapeHtml(g.grade)}</td><td>${escapeHtml(g.standard)}</td><td>${escapeHtml(limitsSummary(g.limits))||'<span class="muted">Chưa xác minh</span>'}</td><td>${escapeHtml(g.source)}</td><td>${g.fromSheet?'<span class="tag sheet">Google Sheet</span>':'<span class="tag">Có sẵn</span>'}</td><td>${g.fromSheet?`<button type="button" class="delete" data-del-grade="${escapeHtml(g.grade)}" data-del-standard="${escapeHtml(g.standard)}">Xóa</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<p>Không có mác thép phù hợp.</p>';
+    }
+    $('catalog-search').addEventListener('input',renderCatalog);
+    $('catalog-list').addEventListener('click',async event=>{
+      const b=event.target.closest('[data-del-grade]');if(!b)return;
+      if(b.dataset.confirm!=='yes'){b.dataset.confirm='yes';b.textContent='Xác nhận xóa?';return}
+      b.disabled=true;
+      try{catalogRows=await api('deleteCatalogGrade',b.dataset.delGrade,b.dataset.delStandard);rebuildCatalog();renderCatalog();renderLists();importMessage(`Đã xóa ${b.dataset.delGrade} — ${b.dataset.delStandard}.`)}
+      catch(err){importMessage('Không xóa được: '+err.message,true);b.disabled=false}
+    });
+    $('steel-file').addEventListener('change',async event=>{
+      importRows=[];$('import-save').disabled=true;$('import-preview').innerHTML='<tr><td colspan="6">Chưa có dữ liệu hợp lệ.</td></tr>';
+      const file=event.target.files[0];if(!file)return importMessage('Chưa chọn tệp.');
+      if(!/\.(xlsx|xls|csv)$/i.test(file.name))return importMessage('Chỉ chấp nhận tệp .xlsx, .xls hoặc .csv.',true);
+      if(!window.XLSX)return importMessage('Không tải được bộ đọc Excel. Vui lòng thử lại khi có kết nối mạng.',true);
+      try{
+        const book=XLSX.read(await file.arrayBuffer(),{type:'array'}),sheet=book.Sheets[book.SheetNames[0]];
+        if(!sheet)throw Error('Tệp không có trang tính đầu tiên.');
+        const matrix=XLSX.utils.sheet_to_json(sheet,{header:1,defval:'',raw:false});
+        const headers=(matrix[0]||[]).map(v=>String(v).trim().toLowerCase());
+        const required=['grade','standard','element','min','max'],missing=required.filter(h=>!headers.includes(h));
+        if(missing.length)throw Error('Thiếu cột bắt buộc: '+missing.join(', ')+'.');
+        const get=(row,key)=>String(row[headers.indexOf(key)]??'').trim();
+        const seen=new Set();
+        matrix.slice(1).forEach((row,i)=>{
+          if(row.every(v=>!String(v??'').trim()))return;
+          const grade=get(row,'grade'),standard=get(row,'standard'),element=get(row,'element'),min=get(row,'min'),max=get(row,'max'),source=headers.includes('source')&&get(row,'source')||file.name;
+          if(!grade||!standard||!element)throw Error(`Dòng ${i+2}: grade, standard và element không được để trống.`);
+          if(!/^[A-Za-z][A-Za-z0-9]{0,2}$/.test(element))throw Error(`Dòng ${i+2}: ký hiệu nguyên tố không hợp lệ (${element}).`);
+          const a=parseNumber(min),b=parseNumber(max);
+          if(Number.isNaN(a)||Number.isNaN(b)||(a!==null&&a<0)||(b!==null&&b<0)||(a!==null&&b!==null&&a>b))throw Error(`Dòng ${i+2}: giới hạn min/max không hợp lệ.`);
+          if(a===null&&b===null)throw Error(`Dòng ${i+2}: cần ít nhất một giới hạn min hoặc max.`);
+          const key=gradeKey(grade)+'|'+norm(standard)+'|'+norm(element);
+          if(seen.has(key))throw Error(`Dòng ${i+2}: nguyên tố ${element} bị lặp trong ${grade} / ${standard}.`);
+          seen.add(key);
+          importRows.push({grade,standard,element,min:a===null?'':String(a),max:b===null?'':String(b),source});
+        });
+        if(!importRows.length)throw Error('Tệp không có dòng dữ liệu.');
+        const gradeCount=new Set(importRows.map(r=>gradeKey(r.grade)+'|'+norm(r.standard))).size;
+        $('import-preview').innerHTML=importRows.slice(0,100).map(r=>`<tr><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.standard)}</td><td>${escapeHtml(r.element)}</td><td>${escapeHtml(fmtBound(r.min)||'—')}</td><td>${escapeHtml(fmtBound(r.max)||'—')}</td><td>${escapeHtml(r.source)}</td></tr>`).join('');
+        $('import-save').disabled=false;importMessage(`Đã đọc ${importRows.length} dòng, ${gradeCount} mác thép. Xem trước tối đa 100 dòng; nhấn nút để lưu.`);
+      }catch(error){importRows=[];importMessage('Không đọc được tệp: '+error.message,true)}
+    });
+    $('import-save').addEventListener('click',async event=>{
+      if(!ready)return importMessage('Chưa tải được Google Sheet. Vui lòng thử lại.',true);
+      if(!importRows.length)return;
+      const button=event.currentTarget;button.disabled=true;button.textContent='Đang lưu...';
+      try{
+        catalogRows=await api('importCatalog',importRows);
+        const n=new Set(importRows.map(r=>gradeKey(r.grade)+'|'+norm(r.standard))).size;
+        rebuildCatalog();renderCatalog();renderLists();
+        importRows=[];$('steel-file').value='';
+        importMessage(`Đã lưu ${n} mác thép vào Google Sheet (trang MacThep).`);
+      }catch(error){importMessage('Không lưu được: '+error.message,true);button.disabled=false}
+      finally{button.textContent='Thêm / cập nhật danh mục'}
+    });
+    $('download-template').addEventListener('click',()=>{
+      if(!window.XLSX)return importMessage('Không tải được bộ tạo Excel.',true);
+      const sheet=XLSX.utils.aoa_to_sheet([["grade","standard","element","min","max","source"],
+        ["304","AISI/ASTM","C","","0.07","World Stainless"],["304","AISI/ASTM","Cr","17.5","19.5","World Stainless"],["304","AISI/ASTM","Ni","8","10.5","World Stainless"]]);
+      const book=XLSX.utils.book_new();XLSX.utils.book_append_sheet(book,sheet,"MacThep");
+      XLSX.writeFile(book,"mau_danh_muc_mac_thep.xlsx");
+    });
+
+    /* ======================= DANH MỤC: LỰA CHỌN ======================= */
+    $('opt-type').innerHTML=Object.entries(OPTION_TYPES).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+    function renderOptionManager(){
+      const fromSheet=options.map(o=>({...o,sheet:true}));
+      const sheetKeys=new Set(fromSheet.map(o=>o.type+'|'+norm(o.value)));
+      const rows=[...fromSheet,...DEFAULT_OPTIONS.filter(o=>!sheetKeys.has(o.type+'|'+norm(o.value)))]
+        .sort((a,b)=>Object.keys(OPTION_TYPES).indexOf(a.type)-Object.keys(OPTION_TYPES).indexOf(b.type)||String(a.value).localeCompare(String(b.value),'vi'));
+      $('opt-body').innerHTML=rows.map(o=>`<tr><td>${escapeHtml(OPTION_TYPES[o.type]||o.type)}</td><td>${escapeHtml(o.value)}</td><td>${escapeHtml(o.extra||'')}</td><td>${o.sheet?'<span class="tag sheet">Google Sheet</span>':'<span class="tag">Mặc định</span>'}</td><td>${o.sheet?`<button type="button" class="delete" data-del-type="${escapeHtml(o.type)}" data-del-value="${escapeHtml(o.value)}">Xóa</button>`:''}</td></tr>`).join('');
+    }
+    $('opt-add').addEventListener('click',async()=>{
+      const type=$('opt-type').value,value=$('opt-value').value.trim(),extra=type==='criterion'?$('opt-extra').value.trim():'';
+      if(!value){$('opt-status').textContent='Nhập giá trị cần thêm.';return}
+      const list=[{type,value,extra}];
+      if(extra)list.push({type:'equipment',value:extra,extra:''});
+      try{options=await api('addOptions',list);renderLists();renderOptionManager();$('opt-value').value='';$('opt-extra').value='';$('opt-status').textContent=`Đã thêm "${value}" vào ${OPTION_TYPES[type]}.`}
+      catch(err){$('opt-status').textContent='Không lưu được: '+err.message}
+    });
+    $('opt-body').addEventListener('click',async event=>{
+      const b=event.target.closest('[data-del-type]');if(!b)return;
+      if(b.dataset.confirm!=='yes'){b.dataset.confirm='yes';b.textContent='Xác nhận xóa?';return}
+      b.disabled=true;
+      try{options=await api('deleteOption',b.dataset.delType,b.dataset.delValue);renderLists();renderOptionManager();$('opt-status').textContent='Đã xóa khỏi danh mục.'}
+      catch(err){$('opt-status').textContent='Không xóa được: '+err.message;b.disabled=false}
+    });
+
+    /* ======================= ĐIỀU HƯỚNG & KHỞI ĐỘNG ======================= */
+    function applyLogo(){
+      document.querySelectorAll("img.brand-logo").forEach(img=>{
+        const fallback=()=>{const div=document.createElement("div");div.className="logo-text";div.textContent="VICO";img.replaceWith(div)};
+        if(CONFIG.logoUrl){img.onerror=fallback;img.src=CONFIG.logoUrl}else fallback();
+      });
+    }
+    function switchView(view){
+      const views=["dashboard","entry","product-report","test-report","steel-import"];
+      if(!views.includes(view))view="dashboard";
+      for(const id of views){$(id).hidden=id!==view;$(id).classList.toggle("active",id===view)}
+      document.querySelectorAll(".tabs [data-view]").forEach(tab=>{
+        if(tab.dataset.view===view)tab.setAttribute("aria-current","page");else tab.removeAttribute("aria-current");
+      });
+      if(view==="dashboard")renderDashboard();
+      if(view==="product-report"||view==="test-report")renderReports();
+      window.scrollTo(0,0);
+    }
+    document.querySelectorAll(".tabs [data-view]").forEach(tab=>tab.addEventListener("click",event=>{event.preventDefault();switchView(tab.dataset.view)}));
+    function refreshViews(){
+      renderLists();renderCatalog();renderOptionManager();
+      updateRegisterFilters();renderRegister();updateDashboardFilters();
+      if(!$("dashboard").hidden)renderDashboard();
+    }
+    function showLoadError(reason){
+      message(`Không tải được dữ liệu${reason?` (${reason})`:""}. Nhấn vào đây để thử lại.`,true);
+      $("dash-record-count").textContent="Lỗi tải dữ liệu – bấm Tải lại";
+      $("status").style.cursor="pointer";
+      $("status").onclick=()=>{$("status").onclick=null;$("status").style.cursor="";initialize()};
+    }
+    async function initialize(){
+      clearTimeout(loadTimer);
+      message(hasGas?"Đang tải dữ liệu từ Google Sheet...":"Đang tải dữ liệu");
+      $("dash-record-count").textContent="Đang tải dữ liệu";
+      loadTimer=setTimeout(()=>showLoadError("quá thời gian chờ"),45000);
+      try{
+        const data=await api("getAllData");
+        clearTimeout(loadTimer);
+        records=(data.records||[]).map(hydrate);
+        catalogRows=data.catalog||[];
+        options=(data.options||[]).filter(o=>o.type&&o.value);
+        ready=true;
+        rebuildCatalog();refreshViews();
+        message(hasGas?"Sẵn sàng nhập thông tin kiểm tra.":"Chế độ thử: chưa kết nối Google Apps Script, dữ liệu lưu tạm trong trình duyệt này.");
+      }catch(err){clearTimeout(loadTimer);showLoadError(err.message)}
+    }
+    applyLogo();
+    rebuildCatalog();
+    renderAll();
+    renderLists();
+    switchView(location.hash.slice(1));
+    initialize();
+
+  </script>
+ </body>
+</html>

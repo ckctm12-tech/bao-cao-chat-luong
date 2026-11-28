@@ -308,6 +308,24 @@
       #test-pages .paper+.paper{margin-top:0}
       .paper:last-child{break-after:auto}
     }
+
+    /* ===== Tự động ngắt trang A4: mỗi trang có đầu trang lặp lại, bảng lặp tiêu đề cột ===== */
+    .paper-source{display:none!important}
+    .paper.paged{height:297mm;min-height:0;overflow:hidden}
+    .paper.paged .paper-inner{height:100%;min-height:0;display:flex;flex-direction:column}
+    .paper.paged .page-body{flex:1 1 auto;min-height:0;overflow:hidden;padding-bottom:1.5mm}
+    .paper.paged .paper-head,.paper.paged .number-line{flex:0 0 auto}
+    #product-pages .paper+.paper,#test-pages .paper+.paper{margin-top:12px}
+    .paper.paged .report-table tr{break-inside:avoid;page-break-inside:avoid}
+    @media print{
+      @page{size:A4 portrait;margin:0}
+      html,body{width:210mm}
+      .paper.paged{height:296.4mm;min-height:0;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;box-shadow:none}
+      .paper.paged:last-child{break-after:auto;page-break-after:auto}
+      #product-pages .paper+.paper,#test-pages .paper+.paper{margin-top:0}
+      #product-pages,#test-pages{display:block}
+      * {-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -481,7 +499,7 @@
   <main id="product-report" class="view" hidden>
    <div class="sheet-wrap">
     <div class="report-toolbar"><button type="button" class="print-action" data-print>In phiếu A4</button></div>
-    <article class="paper" aria-label="Phiếu kiểm tra kết quả sản phẩm">
+    <article class="paper paper-source" hidden aria-label="Phiếu kiểm tra kết quả sản phẩm (nguồn)">
      <div class="paper-inner">
       <header class="paper-head">
        <div class="logo-block">
@@ -496,7 +514,7 @@
         </div>
        </div>
       </header>
-      <div class="number-line"><span><strong>Số/No.:</strong> &nbsp; <span id="product-number">—</span></span><span>Trang/Page: &nbsp; 1/1</span></div>
+      <div class="number-line"><span><strong>Số/No.:</strong> &nbsp; <span id="product-number">—</span></span><span class="page-no">Trang/Page: &nbsp; 1/1</span></div>
       <h1 class="report-title">PHIẾU KIỂM TRA KẾT QUẢ SẢN PHẨM</h1>
       <p class="subtitle">SAMPLE INSPECTION RESULT</p>
       <div id="product-meta" class="report-info"></div>
@@ -525,6 +543,7 @@
       </div>
      </div>
     </article>
+    <div id="product-pages"></div>
    </div>
   </main>
 
@@ -1367,6 +1386,74 @@
     // Khi bộ thành phần chưa ghi sản phẩm: dùng sản phẩm duy nhất trong Danh mục sản phẩm (nếu chỉ có một)
     const soleProduct=()=>{const names=uniq(state.products.map(p=>p.name));return names.length===1?names[0]:(state.product||"")};
     const baseNumber=()=>state.recordCode||(state.date?state.date.replaceAll("-","").slice(2):"—");
+    /* ======================= NGẮT TRANG A4 ======================= */
+    /* Dựng phiếu thành nhiều trang A4 thật: đầu trang + "Số/No." + "Trang/Page: n/N" lặp lại ở mọi trang,
+       bảng dài được cắt theo dòng (lặp lại hàng tiêu đề), tiêu đề mục không bị bỏ lại cuối trang,
+       phần kết luận + chữ ký luôn đi cùng nhau và không đứng một mình ở trang trống. */
+    function paginateInto(host,srcArticle,clear=true){
+      if(!host||!srcArticle||!host.getClientRects().length)return false; // view đang ẩn: sẽ dựng lại khi hiện
+      if(clear)host.innerHTML="";
+      const srcInner=srcArticle.querySelector(".paper-inner");
+      const headSrc=srcInner.querySelector(".paper-head"),numSrc=srcInner.querySelector(".number-line");
+      const flow=[];
+      const add=el=>{if(el.hidden)return;if(el.id==="chem-summary"){[...el.children].forEach(add);return}flow.push(el)};
+      [...srcInner.children].forEach(ch=>{if(ch!==headSrc&&ch!==numSrc)add(ch)});
+      const strip=el=>{el.removeAttribute("id");el.querySelectorAll("[id]").forEach(n=>n.removeAttribute("id"));return el};
+      const pages=[];let cur=null,held=[];
+      const newPage=()=>{
+        const art=document.createElement("article");art.className="paper paged";
+        art.setAttribute("aria-label",srcArticle.getAttribute("aria-label")||"Phiếu");
+        const inner=document.createElement("div");inner.className="paper-inner";
+        const num=strip(numSrc.cloneNode(true));
+        const body=document.createElement("div");body.className="page-body";
+        inner.append(strip(headSrc.cloneNode(true)),num,body);art.appendChild(inner);host.appendChild(art);
+        const pg={art,body,num};pages.push(pg);return pg;
+      };
+      const fits=()=>cur.body.scrollHeight<=cur.body.clientHeight;
+      const keepNext=el=>el.matches("h1,h2,.subtitle,.conclusion");
+      // Đặt phần tử; nếu tràn trang thì chuyển nó cùng các tiêu đề đi trước (keep-with-next) sang trang mới.
+      const put=el=>{
+        cur.body.appendChild(el);
+        if(!fits()&&cur.body.children.length>held.length+1){
+          const moving=[...held,el];moving.forEach(m=>m.remove());
+          cur=newPage();moving.forEach(m=>cur.body.appendChild(m));
+        }
+      };
+      const placeTable=src=>{
+        const thead=src.tHead,rows=[...src.querySelectorAll("tbody tr")];
+        const mk=()=>{const t=strip(src.cloneNode(false));if(thead)t.appendChild(strip(thead.cloneNode(true)));
+          const tb=document.createElement("tbody");t.appendChild(tb);return{t,tb}};
+        let {t,tb}=mk();
+        if(rows.length)tb.appendChild(strip(rows[0].cloneNode(true)));
+        put(t);
+        for(let i=1;i<rows.length;i++){
+          const r=strip(rows[i].cloneNode(true));tb.appendChild(r);
+          if(!fits()){
+            tb.removeChild(r);cur=newPage();({t,tb}=mk());tb.appendChild(r);cur.body.appendChild(t);
+          }
+        }
+      };
+      cur=newPage();
+      flow.forEach(src=>{
+        if(src.tagName==="TABLE"){placeTable(src);held=[];return}
+        const el=strip(src.cloneNode(true));put(el);
+        if(keepNext(src))held.push(el);else held=[];
+      });
+      // Tránh trang cuối chỉ có mỗi chữ ký: kéo 2 dòng cuối của bảng trước đó sang cùng trang.
+      const last=pages[pages.length-1];
+      if(pages.length>1&&!last.body.querySelector("table")){
+        const prev=pages[pages.length-2],t=prev.body.lastElementChild;
+        if(t&&t.tagName==="TABLE"&&t.tBodies[0]&&t.tBodies[0].rows.length>=4){
+          const rows=t.tBodies[0].rows,mv=[rows[rows.length-2],rows[rows.length-1]];
+          const nt=t.cloneNode(false);if(t.tHead)nt.appendChild(t.tHead.cloneNode(true));
+          const nb=document.createElement("tbody");nt.appendChild(nb);mv.forEach(r=>nb.appendChild(r));
+          last.body.insertBefore(nt,last.body.firstChild);cur=last;
+          if(!fits()){mv.forEach(r=>t.tBodies[0].appendChild(r));nt.remove()}
+        }
+      }
+      pages.forEach((pg,i)=>{const n=pg.num.querySelector(".page-no");if(n)n.textContent=`Trang/Page: \u00a0 ${i+1}/${pages.length}`});
+      return true;
+    }
     function renderReports(){
       $("product-meta").innerHTML=`<div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)}</div>
         <div><strong>Địa chỉ <em>/Address:</em></strong> ${reportValue(state.address)}</div>
@@ -1400,6 +1487,7 @@
       $("product-number").textContent=baseNumber();
       $("sign-inspector").textContent=state.inspector||"";
       $("sign-qc").textContent=state.qcHead||"";
+      paginateInto($("product-pages"),document.querySelector("#product-report .paper-source"));
       renderTestReport();
     }
     function renderTestReport(){
@@ -1413,11 +1501,15 @@
         <div>T. PHÒNG KSCL<br><em>TECHNICAL DEPARTMENT</em><span class="signature-name">${escapeHtml(state.qcHead)}</span></div>
         <div>PHÊ DUYỆT<br><em>APPROVED</em></div></div>`;
       const total=state.chemSets.length,base=baseNumber();
-      $("test-pages").innerHTML=state.chemSets.map((set,s)=>({set,s})).filter(({s})=>filter.value==="all"||String(s)===filter.value).map(({set,s})=>{
+      const host=$("test-pages");
+      if(!host.getClientRects().length)return; // view đang ẩn: dựng lại khi mở tab
+      host.innerHTML="";
+      state.chemSets.map((set,s)=>({set,s})).filter(({s})=>filter.value==="all"||String(s)===filter.value).forEach(({set,s})=>{
         const number=total>1&&base!=="—"?`${base}-${String(s+1).padStart(2,"0")}`:base;
         const rows=set.limits.filter(r=>String(r.name||r.symbol||"").trim());
-        return `<article class="paper" aria-label="Kết quả thử nghiệm bộ ${s+1}"><div class="paper-inner">${head}
-          <div class="number-line"><span><strong>Số/No.:</strong> &nbsp; ${escapeHtml(number)}</span><span>Trang/Page: &nbsp; 1/1</span></div>
+        const tpl=document.createElement("div");
+        tpl.innerHTML=`<article class="paper" aria-label="Kết quả thử nghiệm bộ ${s+1}"><div class="paper-inner">${head}
+          <div class="number-line"><span><strong>Số/No.:</strong> &nbsp; ${escapeHtml(number)}</span><span class="page-no">Trang/Page: &nbsp; 1/1</span></div>
           <h1 class="report-title">KẾT QUẢ THỬ NGHIỆM</h1>
           <p class="subtitle">TEST RESULTS</p>
           <div class="report-info">
@@ -1436,7 +1528,8 @@
                 mechFilled(set).map(row=>`<tr><td class="center">•</td><td>${escapeHtml(row.name)}</td><td class="center">${escapeHtml(row.unit)}</td><td class="center">${escapeHtml(row.equipment)}</td><td class="center ${mechComparison(row).className==='fail'?'result-fail':''}">${reportValue(row.result)}</td></tr>`).join(""):""}
             </tbody>
           </table>${signatures}</div></article>`;
-      }).join("");
+        paginateInto(host,tpl.firstElementChild,false);
+      });
     }
     $("test-set-filter").addEventListener("change",renderTestReport);
     document.querySelectorAll("[data-print]").forEach(b=>b.addEventListener("click",()=>{renderReports();window.print()}));
@@ -1678,6 +1771,7 @@
         message(MODE==="local"?"Chế độ thử: chưa kết nối Google Apps Script, dữ liệu lưu tạm trong trình duyệt này.":"Sẵn sàng nhập thông tin kiểm tra (đã kết nối Google Sheet).");
       }catch(err){clearTimeout(loadTimer);showLoadError(err.message)}
     }
+    if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(!$("product-report").hidden||!$("test-report").hidden)renderReports()});
     applyLogo();
     rebuildCatalog();
     renderAll();

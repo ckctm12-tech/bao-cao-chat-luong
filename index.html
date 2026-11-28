@@ -312,6 +312,7 @@
   <!-- Danh sách gợi ý dùng chung -->
   <datalist id="customer-options"></datalist>
   <datalist id="product-options"></datalist>
+  <datalist id="contract-options"></datalist>
   <datalist id="chem-product-options"></datalist>
   <datalist id="steel-options"></datalist>
   <datalist id="list-sample"></datalist>
@@ -387,8 +388,7 @@
         <div class="field"><label for="customer">Khách hàng:</label><input id="customer" list="customer-options" autocomplete="off"></div>
         <div class="field"><label for="date">Ngày kiểm tra:</label><input id="date" type="date"></div>
         <div class="field wide"><label for="address">Địa chỉ:</label><input id="address" autocomplete="off"></div>
-        <div class="field"><label for="product">Tên sản phẩm:</label><input id="product" list="product-options" autocomplete="off"></div>
-        <div class="field"><label for="sample">Mẫu thử:</label><input id="sample" list="list-sample" autocomplete="off"></div>
+        <div class="field wide"><label for="contract">Mã hợp đồng:</label><input id="contract" list="contract-options" autocomplete="off"></div>
         <div class="field wide"><label for="standard">Yêu cầu kỹ thuật:</label><input id="standard" autocomplete="off"></div>
        </div>
       </section>
@@ -431,7 +431,7 @@
     <section class="saved-register" aria-labelledby="register-title">
      <h2 id="register-title">BẢNG TỔNG HỢP HỒ SƠ ĐÃ LƯU</h2>
      <div class="register-filters">
-      <label for="register-field">Tìm theo<select id="register-field"><option value="all">Tất cả nội dung</option><option value="product">Sản phẩm</option><option value="customer">Khách hàng</option><option value="code">Mã hồ sơ</option><option value="steel">Mác thép</option><option value="heat">Mẻ đúc</option></select></label>
+      <label for="register-field">Tìm theo<select id="register-field"><option value="all">Tất cả nội dung</option><option value="product">Sản phẩm</option><option value="customer">Khách hàng</option><option value="code">Mã hồ sơ</option><option value="contract">Mã hợp đồng</option><option value="steel">Mác thép</option><option value="heat">Mẻ đúc</option></select></label>
       <label for="register-search">Từ khóa<input id="register-search" type="search" placeholder="Nhập để tìm ngay"></label>
       <label for="register-product">Sản phẩm<select id="register-product"><option value="">Tất cả</option></select></label>
       <label for="register-customer">Khách hàng<select id="register-customer"><option value="">Tất cả</option></select></label>
@@ -618,7 +618,7 @@
     const blankLimits=()=>elements.map(([name,symbol])=>({name,symbol,min:"",max:"",result:""}));
     const blankSet=(product="")=>({product,heat:"",sample:"",steel:"",appliedStandard:"",limits:blankLimits()});
     const blankState=()=>({
-      customer:"",address:"",date:"",product:"",sample:"",standard:"",
+      customer:"",address:"",date:"",contract:"",standard:"",
       products:[{name:"",unit:"Cái/ Piece",quantity:""}],
       checks:[{sample:"",criterion:"",equipment:"",result:""}],
       chemSets:[blankSet()]
@@ -782,12 +782,13 @@
     function renderLists(){
       for(const type of Object.keys(OPTION_TYPES))fillList("list-"+type,optionValues(type));
       fillList("customer-options",uniq(records.map(r=>r.customer_name)));
+      fillList("contract-options",uniq(records.map(r=>r.data.contract)));
       fillList("product-options",uniq([...records.map(r=>r.product_name),...records.flatMap(r=>(r.data.products||[]).map(p=>p.name))]));
       fillList("steel-options",uniq(steelCatalog.map(steelLabel)));
       renderChemProductList();
     }
     function renderChemProductList(){
-      fillList("chem-product-options",uniq([...state.products.map(p=>p.name),state.product]));
+      fillList("chem-product-options",uniq(state.products.map(p=>p.name)));
     }
 
     /* ======================= NHẬP LIỆU ======================= */
@@ -936,16 +937,24 @@
       }catch(err){if(!silent)message("Không lưu được vào danh mục: "+err.message,true);return false}
     }
     function renderAll(){
-      for(const key of ["customer","address","date","product","sample","standard"])$(key).value=state[key]||"";
+      for(const key of ["customer","address","date","contract","standard"])$(key).value=state[key]||"";
       renderRows("products");
       renderRows("checks");
       renderChemSets();
       renderChemProductList();
     }
-    for(const key of ["customer","address","date","product","sample","standard"]){
-      $(key).addEventListener("input",event=>{state[key]=event.target.value;if(key==="product")renderChemProductList()});
+    for(const key of ["customer","address","date","contract","standard"]){
+      $(key).addEventListener("input",event=>{state[key]=event.target.value});
     }
     $("customer").addEventListener("change",selectCustomer);
+    // Chọn mã hợp đồng đã dùng trước đây → tự điền khách hàng và địa chỉ nếu đang trống
+    $("contract").addEventListener("change",()=>{
+      const match=records.slice().sort((a,b)=>String(b.updated_at||"").localeCompare(String(a.updated_at||"")))
+        .find(r=>state.contract.trim()&&norm(r.data.contract)===norm(state.contract));
+      if(!match)return;
+      if(!state.customer.trim()){state.customer=match.customer_name||"";$("customer").value=state.customer}
+      if(!state.address.trim()){state.address=match.data.address||"";$("address").value=state.address}
+    });
 
     $("entry").addEventListener("input",event=>{
       const t=event.target,d=t.dataset;
@@ -1068,8 +1077,8 @@
     $("save-document").addEventListener("click",async event=>{
       const button=event.currentTarget;
       if(!ready){message("Chưa tải được dữ liệu. Vui lòng thử lại.",true);return}
-      const productName=state.product.trim()||state.products.map(p=>p.name).filter(n=>String(n||"").trim()).join(", ");
-      if(!state.customer.trim()||!productName){message("Vui lòng nhập khách hàng và tên sản phẩm.",true);return}
+      const productName=uniq([...state.products.map(p=>p.name),...state.chemSets.map(s=>s.product)]).join(", ")||String(state.product||"").trim();
+      if(!state.customer.trim()||!productName){message("Vui lòng nhập khách hàng và ít nhất một sản phẩm trong Danh mục sản phẩm.",true);return}
       const now=new Date().toISOString();
       if(!state.recordCode)state.recordCode=`VICO-${now.slice(2,10).replaceAll('-','')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
       if(!state.createdAt)state.createdAt=now;
@@ -1120,7 +1129,7 @@
       const field=$('register-field').value,keyword=norm($('register-search').value);
       const docs=records.slice().sort((a,b)=>String(b.updated_at||'').localeCompare(String(a.updated_at||'')));
       const filtered=docs.filter(r=>{
-        const values={product:[r.product_name,...r.data.chemSets.map(s=>s.product)].join(' '),customer:r.customer_name,code:r.record_code||r.id,steel:r.steel_grade,heat:r.data.chemSets.map(s=>s.heat).join(' ')};
+        const values={product:[r.product_name,...r.data.chemSets.map(s=>s.product)].join(' '),customer:r.customer_name,code:r.record_code||r.id,contract:r.data.contract,steel:r.steel_grade,heat:r.data.chemSets.map(s=>s.heat).join(' ')};
         return (!keyword||(field==='all'?Object.values(values).some(v=>norm(v).includes(keyword)):norm(values[field]).includes(keyword)))&&
           (!$('register-product').value||r.product_name===$('register-product').value)&&
           (!$('register-customer').value||r.customer_name===$('register-customer').value)&&
@@ -1128,7 +1137,7 @@
       });
       $('register-body').innerHTML=filtered.map((r,i)=>{
         const id=escapeHtml(r.id),status=documentStatus(r.data),sets=r.data.chemSets.length;
-        return `<tr><td>${i+1}</td><td>${reportValue(r.record_code||r.id)}</td><td>${reportDate(String(r.created_at||r.updated_at||'').slice(0,10))}</td><td>${reportValue(r.product_name)}${sets>1?`<br><span class="muted">${sets} bộ thành phần</span>`:''}</td><td>${reportValue(r.customer_name)}</td><td>${reportValue(r.address||r.data.address)}</td><td>${reportValue(r.steel_grade)}</td><td class="${status==='Ngoài tiêu chuẩn'?'result-fail':status==='Đạt'?'result-pass':''}">${status}</td><td><button type="button" data-open-record="${id}">Xem / Nạp</button> <button type="button" data-delete-record="${id}" class="delete">Xóa</button></td></tr>`;
+        return `<tr><td>${i+1}</td><td>${reportValue(r.record_code||r.id)}${r.data.contract?`<br><span class="muted">HĐ: ${escapeHtml(r.data.contract)}</span>`:''}</td><td>${reportDate(String(r.created_at||r.updated_at||'').slice(0,10))}</td><td>${reportValue(r.product_name)}${sets>1?`<br><span class="muted">${sets} bộ thành phần</span>`:''}</td><td>${reportValue(r.customer_name)}</td><td>${reportValue(r.address||r.data.address)}</td><td>${reportValue(r.steel_grade)}</td><td class="${status==='Ngoài tiêu chuẩn'?'result-fail':status==='Đạt'?'result-pass':''}">${status}</td><td><button type="button" data-open-record="${id}">Xem / Nạp</button> <button type="button" data-delete-record="${id}" class="delete">Xóa</button></td></tr>`;
       }).join('')||'<tr><td colspan="9">Không có hồ sơ phù hợp.</td></tr>';
       $('register-message').textContent=`Hiển thị ${filtered.length} / ${docs.length} hồ sơ`;
     }
@@ -1165,10 +1174,13 @@
       return parts.length===3?escapeHtml(`${parts[2]}/${parts[1]}/${parts[0]}`):reportValue(value);
     }
     const steelDisplay=label=>String(label||"").replace(" — Chưa xác minh dữ liệu","");
+    // Khi bộ thành phần chưa ghi sản phẩm: dùng sản phẩm duy nhất trong Danh mục sản phẩm (nếu chỉ có một)
+    const soleProduct=()=>{const names=uniq(state.products.map(p=>p.name));return names.length===1?names[0]:(state.product||"")};
     const baseNumber=()=>state.recordCode||(state.date?state.date.replaceAll("-","").slice(2):"—");
     function renderReports(){
       $("product-meta").innerHTML=`<div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)}</div>
         <div><strong>Địa chỉ <em>/Address:</em></strong> ${reportValue(state.address)}</div>
+        <div><strong>Mã hợp đồng <em>/Contract No.:</em></strong> ${reportValue(state.contract)}</div>
         <div><strong>Ngày kiểm tra <em>/Date:</em></strong> ${reportDate(state.date)}</div>`;
       const products=state.products.filter(row=>row.name||row.quantity);
       $("report-products").innerHTML=(products.length?products:[{name:state.product,unit:"Cái/ Piece",quantity:""}])
@@ -1185,7 +1197,7 @@
       $("report-chem").innerHTML=used.map(({set,i},n)=>{
         const st=limitsStatus(set.limits),filled=set.limits.some(r=>String(r.result||"").trim());
         const label=!filled?"Chưa có kết quả":STATUS_LABEL[st];
-        return `<tr><td class="center">${n+1}</td><td>${reportValue(set.product||state.product)}</td><td class="center">${reportValue(set.heat)}</td><td class="center">${reportValue(steelDisplay(set.steel))}</td><td class="center ${st==='fail'?'result-fail':st==='pass'&&filled?'result-pass':''}">${label}</td></tr>`;
+        return `<tr><td class="center">${n+1}</td><td>${reportValue(set.product||soleProduct())}</td><td class="center">${reportValue(set.heat)}</td><td class="center">${reportValue(steelDisplay(set.steel))}</td><td class="center ${st==='fail'?'result-fail':st==='pass'&&filled?'result-pass':''}">${label}</td></tr>`;
       }).join("");
 
       const anyFilled=state.chemSets.some(s=>s.limits.some(r=>String(r.result||"").trim()));
@@ -1217,10 +1229,10 @@
           <h1 class="report-title">KẾT QUẢ THỬ NGHIỆM</h1>
           <p class="subtitle">TEST RESULTS</p>
           <div class="report-info">
-            <div><strong>Mẫu thử <em>/Sample:</em></strong> ${reportValue(set.sample||state.sample||set.product||state.product)}</div>
-            <div><strong>Sản phẩm <em>/Product:</em></strong> ${reportValue(set.product||state.product)}</div>
+            <div><strong>Mẫu thử <em>/Sample:</em></strong> ${reportValue(set.sample||state.sample||set.product||soleProduct())}</div>
+            <div><strong>Sản phẩm <em>/Product:</em></strong> ${reportValue(set.product||soleProduct())}</div>
             <div><strong>Mẻ đúc <em>/Heat No.:</em></strong> ${reportValue(set.heat)} &nbsp;&nbsp; <strong>Mác thép <em>/Steel grade:</em></strong> ${reportValue(steelDisplay(set.steel))}</div>
-            <div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)}</div>
+            <div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)} &nbsp;&nbsp; <strong>Mã hợp đồng <em>/Contract No.:</em></strong> ${reportValue(state.contract)}</div>
             <div><strong>Ngày thử nghiệm <em>/Date:</em></strong> ${reportDate(state.date)}</div>
           </div>
           <table class="report-table">

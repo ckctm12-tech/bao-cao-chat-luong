@@ -1196,6 +1196,66 @@
       focusNext(t,1);
     });
 
+    /* ---------- Dán dữ liệu từ Excel (nhiều ô) ---------- */
+    // Tách nội dung Excel: cột cách nhau bằng Tab, dòng bằng xuống dòng; hỗ trợ ô có dấu ngoặc kép.
+    function parseClipboardTable(text){
+      text=String(text||"").replace(/\r\n?/g,"\n");
+      if(text.endsWith("\n"))text=text.slice(0,-1);
+      const rows=[];let row=[],cell="",quoted=false;
+      for(let i=0;i<text.length;i++){
+        const ch=text[i];
+        if(quoted){if(ch==='"'){if(text[i+1]==='"'){cell+='"';i++}else quoted=false}else cell+=ch}
+        else if(ch==='"'&&cell==="")quoted=true;
+        else if(ch==="\t"){row.push(cell);cell=""}
+        else if(ch==="\n"){row.push(cell);rows.push(row);row=[];cell=""}
+        else cell+=ch;
+      }
+      row.push(cell);rows.push(row);
+      return rows.map(r=>r.map(c=>c.replace(/\s+/g," ").trim()));
+    }
+    // Xác định bảng đang dán: mảng dữ liệu, danh sách cột, cách tạo dòng mới và vẽ lại
+    function pasteTarget(t){
+      const d=t.dataset;
+      if(d.group&&GROUP_KEYS[d.group])return {rows:state[d.group],keys:GROUP_KEYS[d.group],start:Number(d.index),
+        blank:()=>d.group==="products"?{name:"",unit:"Cái/ Piece",quantity:""}:{sample:"",criterion:"",equipment:"",result:""},
+        render:()=>{renderRows(d.group);if(d.group==="products")renderChemProductList()},body:()=>$(d.group+"-body")};
+      if(d.limit!==undefined&&d.set!==undefined){const s=Number(d.set);return {rows:state.chemSets[s].limits,keys:["name","symbol","min","max","result"],start:Number(d.limit),
+        blank:()=>({name:"",symbol:"",min:"",max:"",result:""}),render:()=>renderSetLimits(s),body:()=>document.querySelector(`[data-limits-body="${s}"]`),element:true}}
+      if(d.mech!==undefined&&d.set!==undefined){const s=Number(d.set);return {rows:state.chemSets[s].mech,keys:["name","unit","equipment","min","max","result"],start:Number(d.mech),
+        blank:()=>({name:"",unit:"",equipment:"",min:"",max:"",result:""}),render:()=>renderSetMech(s),body:()=>document.querySelector(`[data-mech-body="${s}"]`)}}
+      if(d.man!==undefined)return {rows:manRows,keys:["name","symbol","min","max"],start:Number(d.man),
+        blank:()=>({name:"",symbol:"",min:"",max:""}),render:renderMan,body:()=>$("man-body"),element:true};
+      return null;
+    }
+    function handleTablePaste(event){
+      const t=event.target;
+      if(!(t instanceof HTMLInputElement)||!t.dataset.key)return;
+      const text=event.clipboardData?.getData("text/plain");
+      if(!text||(!text.includes("\t")&&!text.replace(/\r?\n$/,"").includes("\n")))return; // một ô: dán bình thường
+      const target=pasteTarget(t);if(!target)return;
+      event.preventDefault();
+      const data=parseClipboardTable(text).slice(0,500);
+      const col0=target.keys.indexOf(t.dataset.key);if(col0<0)return;
+      let lastRow=target.start,lastKey=t.dataset.key,cells=0;
+      data.forEach((values,r)=>{
+        const ri=target.start+r;
+        while(target.rows.length<=ri)target.rows.push(target.blank());
+        const row=target.rows[ri];
+        values.forEach((value,c)=>{
+          const key=target.keys[col0+c];if(!key)return;
+          row[key]=value;cells++;lastRow=ri;lastKey=key;
+        });
+        // Dán ký hiệu nguyên tố → tự điền tên nếu ô tên đang trống
+        if(target.element&&values.length&&isAutoName(row.name)){const hit=lookupElement(row.symbol);if(hit&&!values[target.keys.indexOf("name")-col0])row.name=hit[1]}
+      });
+      target.render();
+      target.body()?.rows[lastRow]?.querySelector(`[data-key="${lastKey}"]`)?.focus();
+      const cols=Math.min(Math.max(...data.map(r=>r.length)),target.keys.length-col0);
+      const note=`Đã dán ${data.length} dòng × ${cols} cột từ Excel.`;
+      if(t.dataset.man!==undefined){$("man-status").style.color="#34465d";$("man-status").textContent=note}else message(note);
+    }
+    $("entry").addEventListener("paste",handleTablePaste);
+
     /* ---------- Lưu hồ sơ ---------- */
     $("save-options").addEventListener("click",async()=>{
       const list=collectNewOptions();
@@ -1484,6 +1544,7 @@
       $('man-grade').scrollIntoView({behavior:'smooth',block:'center'});
     });
     resetMan();
+    $("man-body").addEventListener("paste",handleTablePaste);
     $('catalog-search').addEventListener('input',renderCatalog);
     $('catalog-list').addEventListener('click',async event=>{
       const b=event.target.closest('[data-del-grade]');if(!b)return;

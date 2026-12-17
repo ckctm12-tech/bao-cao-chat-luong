@@ -325,6 +325,14 @@
     #product-report .conclusion,#test-report .conclusion{font-size:13px;margin:2.5mm 2mm}
     #product-report .signatures,#test-report .signatures,
     #product-report .signature-name,#test-report .signature-name{font-size:13px;line-height:1.35}
+    /* ===== Khối kết luận + chữ ký gọn hơn để phiếu vừa 1 trang khi có thể ===== */
+    #product-report .signatures,#test-report .signatures{margin-top:2mm!important;break-inside:avoid}
+    #product-report .signatures>div,#test-report .signatures>div{min-height:0!important;padding-bottom:0!important;height:34mm}
+    #product-report .signature-name,#test-report .signature-name{margin-top:15mm}
+    #product-report .conclusion,#test-report .conclusion{margin:2mm 2mm 1mm}
+    #product-report .signatures.compact>div,#test-report .signatures.compact>div{height:25mm!important}
+    #product-report .signatures.compact .signature-name,#test-report .signatures.compact .signature-name{margin-top:8mm}
+    #product-report .report-table td,#test-report .report-table td{padding:.8mm .9mm}
     /* ===== Chữ số đều nhau trên cùng một dòng (không dùng số kiểu cũ lên/xuống) ===== */
     html,body,.paper,.paper *,input,select,textarea,button,table{
       font-variant-numeric:lining-nums tabular-nums;
@@ -1448,6 +1456,7 @@
       // Đặt phần tử; nếu tràn trang thì chuyển nó cùng các tiêu đề đi trước (keep-with-next) sang trang mới.
       const put=el=>{
         cur.body.appendChild(el);
+        if(!fits()&&el.classList.contains("signatures")){el.classList.add("compact");if(!fits())el.classList.remove("compact")}
         if(!fits()&&cur.body.children.length>held.length+1){
           const moving=[...held,el];moving.forEach(m=>m.remove());
           cur=newPage();moving.forEach(m=>cur.body.appendChild(m));

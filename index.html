@@ -336,16 +336,18 @@
     .paper-head .contact-lines span,.number-line span,.report-table td,.report-table th{line-height:1.25}
     /* ===== Tự động ngắt trang A4: mỗi trang có đầu trang lặp lại, bảng lặp tiêu đề cột ===== */
     .paper-source{display:none!important}
-    .paper.paged{height:297mm;min-height:0;overflow:hidden}
+    .paper.paged{height:296.6mm;min-height:0;overflow:hidden}
     .paper.paged .paper-inner{height:100%;min-height:0;display:flex;flex-direction:column}
     .paper.paged .page-body{flex:1 1 auto;min-height:0;overflow:hidden;padding-bottom:1.5mm}
     .paper.paged .paper-head,.paper.paged .number-line{flex:0 0 auto}
     #product-pages .paper+.paper,#test-pages .paper+.paper{margin-top:12px}
     .paper.paged .report-table tr{break-inside:avoid;page-break-inside:avoid}
     @media print{
-      @page{size:A4 portrait;margin:0}
-      html,body{width:210mm}
-      .paper.paged{height:296.4mm;min-height:0;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;box-shadow:none}
+      /* Lề an toàn 6mm mỗi bên (máy in thường không in sát mép) → khung luôn cân đối, trình duyệt không tự co trang */
+      @page{size:A4 portrait;margin:6mm}
+      html,body{width:auto}
+      .paper:not(.paged){width:198mm;min-height:284.6mm;padding:2mm;margin:0}
+      .paper.paged{width:198mm;height:284.6mm;min-height:0;padding:2mm;margin:0;border:0;overflow:hidden;break-after:page;page-break-after:always;break-inside:avoid;box-shadow:none}
       .paper.paged:last-child{break-after:auto;page-break-after:auto}
       #product-pages .paper+.paper,#test-pages .paper+.paper{margin-top:0}
       #product-pages,#test-pages{display:block}
@@ -1452,18 +1454,42 @@
         }
       };
       const placeTable=src=>{
-        const thead=src.tHead,rows=[...src.querySelectorAll("tbody tr")];
-        const mk=()=>{const t=strip(src.cloneNode(false));if(thead)t.appendChild(strip(thead.cloneNode(true)));
+        const thead=src.tHead,colgroup=src.querySelector("colgroup"),rows=[...src.querySelectorAll("tbody tr")];
+        // Ô gộp dòng (rowspan): ghi nhớ để lặp lại ô khi bảng bị cắt sang trang mới
+        const spans=[];
+        rows.forEach((r,i)=>[...r.cells].forEach((c,ci)=>{if(c.rowSpan>1)spans.push({cell:c,col:ci,start:i,end:i+c.rowSpan-1})}));
+        const mkRow=i=>{const r=strip(rows[i].cloneNode(true));r.dataset.idx=i;
+          spans.filter(sp=>sp.start===i).forEach(sp=>{if(r.cells[sp.col])r.cells[sp.col].dataset.end=sp.end});return r};
+        const mk=()=>{const t=strip(src.cloneNode(false));t._spans=spans;
+          if(colgroup)t.appendChild(strip(colgroup.cloneNode(true)));
+          if(thead)t.appendChild(strip(thead.cloneNode(true)));
           const tb=document.createElement("tbody");t.appendChild(tb);return{t,tb}};
         let {t,tb}=mk();
-        if(rows.length)tb.appendChild(strip(rows[0].cloneNode(true)));
+        if(rows.length)tb.appendChild(mkRow(0));
         put(t);
         for(let i=1;i<rows.length;i++){
-          const r=strip(rows[i].cloneNode(true));tb.appendChild(r);
+          const r=mkRow(i);tb.appendChild(r);
           if(!fits()){
-            tb.removeChild(r);cur=newPage();({t,tb}=mk());tb.appendChild(r);cur.body.appendChild(t);
+            tb.removeChild(r);cur=newPage();({t,tb}=mk());tb.appendChild(r);restoreSpans(tb,spans);cur.body.appendChild(t);
           }
         }
+      };
+      // Dòng đầu của một trang nằm giữa nhóm gộp → chèn lại ô gộp (lặp thiết bị) ở trang đó
+      const restoreSpans=(tb,spans)=>{
+        const first=tb.rows[0];if(!first)return;const i=Number(first.dataset.idx);
+        spans.forEach(sp=>{if(sp.start<i&&i<=sp.end){
+          const c=strip(sp.cell.cloneNode(true));c.dataset.end=sp.end;c.dataset.restored="1";
+          first.insertBefore(c,first.cells[sp.col]||null)}});
+      };
+      // Sau khi chia trang: đặt lại rowspan đúng số dòng thực có trên từng trang
+      const normalizeSpans=tbl=>{
+        const tb=tbl.tBodies[0];if(!tb)return;
+        const idxs=[...tb.rows].map(r=>Number(r.dataset.idx));
+        tb.querySelectorAll("td[data-end]").forEach(c=>{
+          const start=Number(c.parentElement.dataset.idx),end=Number(c.dataset.end);
+          const n=idxs.filter(x=>x>=start&&x<=end).length;
+          if(n>1)c.setAttribute("rowspan",n);else c.removeAttribute("rowspan");
+        });
       };
       cur=newPage();
       flow.forEach(src=>{
@@ -1477,12 +1503,16 @@
         const prev=pages[pages.length-2],t=prev.body.lastElementChild;
         if(t&&t.tagName==="TABLE"&&t.tBodies[0]&&t.tBodies[0].rows.length>=4){
           const rows=t.tBodies[0].rows,mv=[rows[rows.length-2],rows[rows.length-1]];
-          const nt=t.cloneNode(false);if(t.tHead)nt.appendChild(t.tHead.cloneNode(true));
+          const nt=t.cloneNode(false);nt._spans=t._spans;
+          const cg=t.querySelector("colgroup");if(cg)nt.appendChild(cg.cloneNode(true));
+          if(t.tHead)nt.appendChild(t.tHead.cloneNode(true));
           const nb=document.createElement("tbody");nt.appendChild(nb);mv.forEach(r=>nb.appendChild(r));
+          if(t._spans)restoreSpans(nb,t._spans);
           last.body.insertBefore(nt,last.body.firstChild);cur=last;
-          if(!fits()){mv.forEach(r=>t.tBodies[0].appendChild(r));nt.remove()}
+          if(!fits()){mv.forEach(r=>{r.querySelectorAll("[data-restored]").forEach(c=>c.remove());t.tBodies[0].appendChild(r)});nt.remove()}
         }
       }
+      pages.forEach(pg=>pg.body.querySelectorAll("table").forEach(normalizeSpans));
       pages.forEach((pg,i)=>{const n=pg.num.querySelector(".page-no");if(n)n.textContent=`Trang/Page: \u00a0 ${i+1}/${pages.length}`});
       return true;
     }
@@ -1552,12 +1582,20 @@
             <div><strong>Ngày thử nghiệm <em>/Date:</em></strong> ${reportDate(state.date)}</div>
           </div>
           <table class="report-table">
+            <colgroup><col style="width:7%"><col style="width:33%"><col style="width:13%"><col style="width:26%"><col style="width:21%"></colgroup>
             <thead><tr><th style="width:8%">TT<br><em>Item</em></th><th colspan="2" style="width:39%">TÊN CHỈ TIÊU<br><em>Specification</em></th><th style="width:32%">THIẾT BỊ KIỂM TRA<br><em>Test machine</em></th><th style="width:21%">KẾT QUẢ<br><em>Results</em></th></tr></thead>
             <tbody>
-              <tr><td class="center">1</td><td><strong>Thành phần hóa học</strong><br><em>Chemical composition</em></td><td class="center">%</td><td class="center"><strong>Máy phân tích quang phổ</strong><br><em>BRUKER Q4 TASMAN</em></td><td></td></tr>
-              ${rows.map(row=>`<tr><td class="center">•</td><td>${escapeHtml(row.name)}</td><td class="center">${escapeHtml(row.symbol)}</td><td></td><td class="center ${comparison(row).className==='fail'?'result-fail':''}">${reportValue(row.result)}</td></tr>`).join("")}
+              <tr><td class="center">1</td><td><strong>Thành phần hóa học</strong><br><em>Chemical composition</em></td><td class="center">%</td><td class="center"${rows.length?` rowspan="${rows.length+1}"`:""}><strong>Máy phân tích quang phổ</strong><br><em>BRUKER Q4 TASMAN</em></td><td></td></tr>
+              ${rows.map(row=>`<tr><td class="center">•</td><td>${escapeHtml(row.name)}</td><td class="center">${escapeHtml(row.symbol)}</td><td class="center ${comparison(row).className==='fail'?'result-fail':''}">${reportValue(row.result)}</td></tr>`).join("")}
               ${mechFilled(set).length?`<tr><td class="center">2</td><td><strong>Cơ tính</strong><br><em>Mechanical properties</em></td><td class="center"><strong>Đơn vị</strong><br><em>Unit</em></td><td></td><td></td></tr>`+
-                mechFilled(set).map(row=>`<tr><td class="center">•</td><td>${escapeHtml(row.name)}</td><td class="center">${escapeHtml(row.unit)}</td><td class="center">${escapeHtml(row.equipment)}</td><td class="center ${mechComparison(row).className==='fail'?'result-fail':''}">${reportValue(row.result)}</td></tr>`).join(""):""}
+                mechFilled(set).map((row,i,arr)=>{
+                  const eq=norm(row.equipment);
+                  let cell="";
+                  if(!(i>0&&eq&&norm(arr[i-1].equipment)===eq)){
+                    let n=1;while(eq&&i+n<arr.length&&norm(arr[i+n].equipment)===eq)n++;
+                    cell=`<td class="center"${n>1?` rowspan="${n}"`:""}>${escapeHtml(row.equipment)}</td>`;
+                  }
+                  return `<tr><td class="center">•</td><td>${escapeHtml(row.name)}</td><td class="center">${escapeHtml(row.unit)}</td>${cell}<td class="center ${mechComparison(row).className==='fail'?'result-fail':''}">${reportValue(row.result)}</td></tr>`}).join(""):""}
             </tbody>
           </table>${signatures}</div></article>`;
         paginateInto(host,tpl.firstElementChild,false);

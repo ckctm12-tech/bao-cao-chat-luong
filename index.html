@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Roboto+Serif:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <style>
     *{box-sizing:border-box}
-    body{margin:0;background:#ededed;color:#111;font-family:"Roboto Serif",serif}
+    body{margin:0;background:#ededed;color:#111;font-family:"Roboto Serif","Times New Roman",Times,"Noto Serif",serif}
     button,input,textarea{font-family:"Roboto Serif",serif}
     button{cursor:pointer}
     button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #0069bd;outline-offset:2px}
@@ -309,6 +309,15 @@
       .paper:last-child{break-after:auto}
     }
 
+    /* ===== Chữ số đều nhau trên cùng một dòng (không dùng số kiểu cũ lên/xuống) ===== */
+    html,body,.paper,.paper *,input,select,textarea,button,table{
+      font-variant-numeric:lining-nums tabular-nums;
+      font-feature-settings:"lnum" 1,"tnum" 1,"onum" 0;
+    }
+    .paper,#product-report .paper,#test-report .paper,.field select,button,input,textarea{
+      font-family:"Roboto Serif","Times New Roman",Times,"Noto Serif",serif;
+    }
+    .paper-head .contact-lines span,.number-line span,.report-table td,.report-table th{line-height:1.25}
     /* ===== Tự động ngắt trang A4: mỗi trang có đầu trang lặp lại, bảng lặp tiêu đề cột ===== */
     .paper-source{display:none!important}
     .paper.paged{height:297mm;min-height:0;overflow:hidden}
@@ -754,7 +763,9 @@
     }
     function hydrate(record){
       let data={};try{data=JSON.parse(record.document_data||"{}")}catch{data={}}
-      return {...record,data:normalizeState(data)};
+      const clean=normalizeState(data);
+      if(clean&&Array.isArray(clean.chemSets))clean.chemSets.forEach(set=>{if(set&&set.steel)set.steel=stripAuto(set.steel);if(set&&isAutoStd(set.appliedStandard))set.appliedStandard=""});
+      return {...record,steel_grade:stripAuto(record.steel_grade),data:clean};
     }
 
     /* ======================= DANH MỤC MÁC THÉP ======================= */
@@ -763,7 +774,12 @@
     const steelCatalog=[];
     const steelNames={Q235:'thép kết cấu carbon',Q355:'thép kết cấu cường độ cao',SS400:'thép kết cấu thông dụng',SPHC:'thép tấm cán nóng',SPCC:'thép tấm cán nguội',A36:'thép kết cấu ASTM',C45:'thép carbon trung bình',4140:'thép hợp kim chromium molybdenum',SCM440:'thép hợp kim chromium molybdenum',SKD11:'thép dụng cụ gia công nguội',304:'thép không gỉ austenitic',316:'thép không gỉ molybdenum',430:'thép không gỉ ferritic'};
     function gradeKey(value){return norm(value).replace(/^(en|din|astm|aisi|sae|jis|gb(?:\/t)?|iso)\s+/i,'').replace(/[\s._-]/g,'')}
-    const steelLabel=item=>`${item.grade} — ${item.standard}${item.verified===false?' — Chưa xác minh dữ liệu':''}`;
+    // "Tự nhập" chỉ là nhãn nội bộ cho mác thép không có tiêu chuẩn: không bao giờ hiển thị / in ra.
+    const AUTO_STD="Tự nhập";
+    const isAutoStd=v=>String(v||"").trim().toLowerCase()===AUTO_STD.toLowerCase();
+    const stdText=v=>isAutoStd(v)?"":String(v||"");
+    const stripAuto=t=>String(t||"").replace(/\s*[—–-]\s*Tự nhập(?=\s*(?:[—–-]|,|$))/gi,"").trim();
+    const steelLabel=item=>`${item.grade}${isAutoStd(item.standard)||!item.standard?'':' — '+item.standard}${item.verified===false?' — Chưa xác minh dữ liệu':''}`;
     const gradeOf=label=>String(label||"").split(" — ")[0].trim();
     function rebuildCatalog(){
       const groups=new Map();
@@ -1056,10 +1072,10 @@
       if(!ready){if(!silent)message("Chưa tải được dữ liệu. Vui lòng thử lại.",true);return false}
       try{
         await saveCatalogRows(res.rows);
-        set.steel=`${res.grade} — ${res.standard}`;set.appliedStandard=res.standard;
+        set.steel=isAutoStd(res.standard)?res.grade:`${res.grade} — ${res.standard}`;set.appliedStandard=res.standard;
         const input=$(`set-${s}-steel`);if(input)input.value=set.steel;
         updateVariant(s);
-        if(!silent)message(`Đã lưu mác ${res.grade} — ${res.standard} (${res.rows.length} nguyên tố) vào danh mục. Lần sau chọn mác này sẽ tự điền giới hạn.`);
+        if(!silent)message(`Đã lưu mác ${stripAuto(res.grade+" — "+res.standard)} (${res.rows.length} nguyên tố) vào danh mục. Lần sau chọn mác này sẽ tự điền giới hạn.`);
         return true;
       }catch(err){if(!silent)message("Không lưu được vào danh mục: "+err.message,true);return false}
     }
@@ -1382,7 +1398,7 @@
       const parts=String(value).split("-");
       return parts.length===3?escapeHtml(`${parts[2]}/${parts[1]}/${parts[0]}`):reportValue(value);
     }
-    const steelDisplay=label=>String(label||"").replace(" — Chưa xác minh dữ liệu","");
+    const steelDisplay=label=>stripAuto(String(label||"").replace(" — Chưa xác minh dữ liệu",""));
     // Khi bộ thành phần chưa ghi sản phẩm: dùng sản phẩm duy nhất trong Danh mục sản phẩm (nếu chỉ có một)
     const soleProduct=()=>{const names=uniq(state.products.map(p=>p.name));return names.length===1?names[0]:(state.product||"")};
     const baseNumber=()=>state.recordCode||(state.date?state.date.replaceAll("-","").slice(2):"—");
@@ -1591,7 +1607,7 @@
       $('catalog-count').textContent=steelCatalog.length?`${steelCatalog.length} mác thép trong Google Sheet (trang MacThep).`:'Chưa có mác thép nào. Hãy nhập tệp Excel hoặc thêm bằng tay ở trên.';
       const q=norm($('catalog-search').value);
       const items=steelCatalog.filter(g=>!q||norm(g.grade).includes(q)||norm(g.standard).includes(q));
-      $('catalog-list').innerHTML=items.length?`<table class="register-table"><thead><tr><th>Mác thép</th><th>Tiêu chuẩn</th><th>Giới hạn (%)</th><th>Nguồn dữ liệu</th><th>Thao tác</th></tr></thead><tbody>${items.map(g=>`<tr><td>${escapeHtml(g.grade)}</td><td>${escapeHtml(g.standard)}</td><td>${escapeHtml(limitsSummary(g.limits))}</td><td>${escapeHtml(g.source)}</td><td><button type="button" data-edit-grade="${escapeHtml(g.grade)}" data-edit-standard="${escapeHtml(g.standard)}">Sửa</button> <button type="button" class="delete" data-del-grade="${escapeHtml(g.grade)}" data-del-standard="${escapeHtml(g.standard)}">Xóa</button></td></tr>`).join('')}</tbody></table>`:(steelCatalog.length?'<p>Không có mác thép phù hợp.</p>':'');
+      $('catalog-list').innerHTML=items.length?`<table class="register-table"><thead><tr><th>Mác thép</th><th>Tiêu chuẩn</th><th>Giới hạn (%)</th><th>Nguồn dữ liệu</th><th>Thao tác</th></tr></thead><tbody>${items.map(g=>`<tr><td>${escapeHtml(g.grade)}</td><td>${escapeHtml(stdText(g.standard))}</td><td>${escapeHtml(limitsSummary(g.limits))}</td><td>${escapeHtml(g.source)}</td><td><button type="button" data-edit-grade="${escapeHtml(g.grade)}" data-edit-standard="${escapeHtml(g.standard)}">Sửa</button> <button type="button" class="delete" data-del-grade="${escapeHtml(g.grade)}" data-del-standard="${escapeHtml(g.standard)}">Xóa</button></td></tr>`).join('')}</tbody></table>`:(steelCatalog.length?'<p>Không có mác thép phù hợp.</p>':'');
     }
     /* ---------- Form thêm mác thép bằng tay ---------- */
     let manRows=[];
@@ -1624,16 +1640,16 @@
       if(res.error){$('man-status').textContent=res.error;$('man-status').style.color='#b30020';return}
       if(!ready){$('man-status').textContent='Chưa tải được dữ liệu.';return}
       const b=e.currentTarget;b.disabled=true;b.textContent='Đang lưu...';
-      try{await saveCatalogRows(res.rows);$('man-status').style.color='#087345';$('man-status').textContent=`Đã lưu ${res.grade} — ${res.standard} (${res.rows.length} nguyên tố). Khi nhập liệu, chọn mác này sẽ tự điền giới hạn.`;resetMan()}
+      try{await saveCatalogRows(res.rows);$('man-status').style.color='#087345';$('man-status').textContent=`Đã lưu ${stripAuto(res.grade+" — "+res.standard)} (${res.rows.length} nguyên tố). Khi nhập liệu, chọn mác này sẽ tự điền giới hạn.`;resetMan()}
       catch(err){$('man-status').style.color='#b30020';$('man-status').textContent='Không lưu được: '+err.message}
       finally{b.disabled=false;b.textContent='Lưu mác thép vào danh mục'}
     });
     $('catalog-list').addEventListener('click',e=>{
       const b=e.target.closest('[data-edit-grade]');if(!b)return;
       const item=steelCatalog.find(g=>g.grade===b.dataset.editGrade&&g.standard===b.dataset.editStandard);if(!item)return;
-      $('man-grade').value=item.grade;$('man-standard').value=item.standard;$('man-source').value=item.source||'';
+      $('man-grade').value=item.grade;$('man-standard').value=stdText(item.standard);$('man-source').value=item.source||'';
       manRows=Object.entries(item.limits).map(([sym,[a,c]])=>({name:(lookupElement(sym)||[sym,sym])[1],symbol:sym,min:fmtBound(a),max:fmtBound(c)}));
-      renderMan();$('man-status').style.color='#34465d';$('man-status').textContent=`Đang sửa ${item.grade} — ${item.standard}. Bấm "Lưu" để ghi đè.`;
+      renderMan();$('man-status').style.color='#34465d';$('man-status').textContent=`Đang sửa ${stripAuto(item.grade+" — "+item.standard)}. Bấm "Lưu" để ghi đè.`;
       $('man-grade').scrollIntoView({behavior:'smooth',block:'center'});
     });
     resetMan();
@@ -1675,7 +1691,7 @@
         });
         if(!importRows.length)throw Error('Tệp không có dòng dữ liệu.');
         const gradeCount=new Set(importRows.map(r=>gradeKey(r.grade)+'|'+norm(r.standard))).size;
-        $('import-preview').innerHTML=importRows.slice(0,100).map(r=>`<tr><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(r.standard)}</td><td>${escapeHtml(r.element)}</td><td>${escapeHtml(fmtBound(r.min)||'—')}</td><td>${escapeHtml(fmtBound(r.max)||'—')}</td><td>${escapeHtml(r.source)}</td></tr>`).join('');
+        $('import-preview').innerHTML=importRows.slice(0,100).map(r=>`<tr><td>${escapeHtml(r.grade)}</td><td>${escapeHtml(stdText(r.standard))}</td><td>${escapeHtml(r.element)}</td><td>${escapeHtml(fmtBound(r.min)||'—')}</td><td>${escapeHtml(fmtBound(r.max)||'—')}</td><td>${escapeHtml(r.source)}</td></tr>`).join('');
         $('import-save').disabled=false;importMessage(`Đã đọc ${importRows.length} dòng, ${gradeCount} mác thép. Xem trước tối đa 100 dòng; nhấn nút để lưu.`);
       }catch(error){importRows=[];importMessage('Không đọc được tệp: '+error.message,true)}
     });

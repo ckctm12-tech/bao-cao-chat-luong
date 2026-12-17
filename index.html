@@ -232,7 +232,7 @@
     .chart-box{height:185px}
     .dash-table th,.dash-table td{padding:7px 6px}
     @media(max-width:600px){.kpi strong{font-size:23px}.dash-header h1{font-size:24px}}
-    .vico-word{font-family:Arial,sans-serif}
+    .vico-word{font-family:inherit;font-weight:inherit}
     @media print{.saved-register{display:none!important}}
     /* Keep decorative gray rules removed; restore blue boundaries only for tables and input cells. */
     .paper,.number-line,.saved-register,.dash-count,.filters,.filters button,.kpi,.dash-card{border-color:transparent}
@@ -333,6 +333,9 @@
     #product-report .signatures.compact>div,#test-report .signatures.compact>div{height:25mm!important}
     #product-report .signatures.compact .signature-name,#test-report .signatures.compact .signature-name{margin-top:8mm}
     #product-report .report-table td,#test-report .report-table td{padding:.8mm .9mm}
+    /* Nhắc cài đặt hộp thoại in (chỉ hiện trên màn hình, không in ra) */
+    .report-toolbar::after{content:"Khi in: Khổ giấy A4 · Tỷ lệ (Scale) 100% / Mặc định · Lề (Margins) Mặc định · Tắt \"Tiêu đề và chân trang\" · Không chọn \"Fit to page\"";flex:0 0 100%;text-align:center;font:500 11px \"Inter\",sans-serif;color:#6b7a8f}
+    .factory-name .vico-word{font-family:inherit;font-weight:inherit}
     /* ===== Chữ số đều nhau trên cùng một dòng (không dùng số kiểu cũ lên/xuống) ===== */
     html,body,.paper,.paper *,input,select,textarea,button,table{
       font-variant-numeric:lining-nums tabular-nums;
@@ -1587,7 +1590,8 @@
             <div><strong>Mẫu thử <em>/Sample:</em></strong> ${reportValue(set.sample||state.sample||set.product||soleProduct())}</div>
             <div><strong>Sản phẩm <em>/Product:</em></strong> ${reportValue(set.product||soleProduct())}</div>
             <div><strong>Mẻ đúc <em>/Heat No.:</em></strong> ${reportValue(set.heat)} &nbsp;&nbsp; <strong>Mác thép <em>/Steel grade:</em></strong> ${reportValue(steelDisplay(set.steel))}</div>
-            <div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)} &nbsp;&nbsp; <strong>Mã hợp đồng <em>/Contract No.:</em></strong> ${reportValue(state.contract)}</div>
+            <div><strong>Khách hàng <em>/Customer:</em></strong> ${reportValue(state.customer)}</div>
+            <div><strong>Mã hợp đồng <em>/Contract No.:</em></strong> ${reportValue(state.contract)}</div>
             <div><strong>Ngày thử nghiệm <em>/Date:</em></strong> ${reportDate(state.date)}</div>
           </div>
           <table class="report-table">
